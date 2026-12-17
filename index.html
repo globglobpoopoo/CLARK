@@ -1,0 +1,2011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>CLARK // BACKROOMS</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:#000;
+    font-family:"Courier New",Courier,monospace;color:#e9e6d4;user-select:none;-webkit-user-select:none}
+  canvas{display:block}
+  #app{position:fixed;inset:0;background:#000}
+  .hidden{display:none !important}
+
+  /* ---------- CAMCORDER HUD ---------- */
+  #hud{position:fixed;inset:0;z-index:20;pointer-events:none;
+    text-shadow:0 0 6px rgba(0,0,0,.9),1px 0 0 rgba(255,0,60,.25),-1px 0 0 rgba(0,255,255,.25);
+    font-size:15px;letter-spacing:1.5px}
+  .corner{position:absolute;width:38px;height:38px;border:2px solid rgba(255,255,255,.55)}
+  .tl{top:16px;left:16px;border-right:0;border-bottom:0}
+  .tr{top:16px;right:16px;border-left:0;border-bottom:0}
+  .bl{bottom:16px;left:16px;border-right:0;border-top:0}
+  .br{bottom:16px;right:16px;border-left:0;border-top:0}
+  #rec{position:absolute;top:24px;left:64px;color:#ff3b30;font-weight:bold}
+  #rec .dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#ff3b30;
+    margin-right:7px;vertical-align:middle;animation:blink 1.1s steps(1) infinite;box-shadow:0 0 8px #ff3b30}
+  @keyframes blink{0%,55%{opacity:1}56%,100%{opacity:.05}}
+  #clock{position:absolute;top:46px;left:64px;font-size:13px;opacity:.85}
+  #tape{position:absolute;top:66px;left:64px;font-size:13px;opacity:.85}
+  #logs{position:absolute;top:24px;right:64px;text-align:right}
+  #logs b{color:#ffe36e;font-size:19px}
+  #stWrap{position:absolute;left:64px;bottom:56px;width:190px}
+  #battWrap{position:absolute;right:64px;bottom:56px;width:190px;text-align:right}
+  .lbl{font-size:12px;opacity:.85;margin-bottom:4px;letter-spacing:2px}
+  .bar{position:relative;height:11px;border:1px solid rgba(255,255,255,.6);background:rgba(0,0,0,.45);overflow:hidden}
+  .bar i{position:absolute;left:0;top:0;bottom:0;width:100%;display:block;transition:width .12s linear}
+  #stBar{background:repeating-linear-gradient(90deg,#8de08d 0 9px,rgba(0,0,0,.35) 9px 11px)}
+  #stBar.low{background:repeating-linear-gradient(90deg,#ff5a4d 0 9px,rgba(0,0,0,.35) 9px 11px)}
+  #battBar{background:repeating-linear-gradient(90deg,#ffe36e 0 9px,rgba(0,0,0,.35) 9px 11px)}
+  #battBar.low{background:repeating-linear-gradient(90deg,#ff5a4d 0 9px,rgba(0,0,0,.35) 9px 11px)}
+  #flashState{position:absolute;right:64px;bottom:34px;font-size:12px;opacity:.8;letter-spacing:2px}
+  #msg{position:absolute;left:0;right:0;bottom:110px;text-align:center;font-size:17px;
+    color:#ffe9a8;opacity:0;transition:opacity .35s;letter-spacing:2px}
+  #msg.on{opacity:1}
+  #focus{position:absolute;left:50%;top:50%;width:54px;height:40px;margin:-20px 0 0 -27px;
+    border:1px solid rgba(255,255,255,.35);opacity:.6}
+  #focus:after{content:"";position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px 0 0 -1.5px;
+    background:rgba(255,255,255,.8)}
+
+  /* ---------- VHS FX ---------- */
+  #fx{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden}
+  #scan{position:absolute;inset:0;
+    background:repeating-linear-gradient(to bottom,rgba(0,0,0,.22) 0 1px,rgba(0,0,0,0) 1px 3px);opacity:.55}
+  #vig{position:absolute;inset:0;
+    background:radial-gradient(ellipse at center,rgba(0,0,0,0) 42%,rgba(0,0,0,.55) 82%,rgba(0,0,0,.92) 100%)}
+  #noise{position:absolute;inset:-64px;opacity:.13;animation:noiseMove .35s steps(4) infinite}
+  @keyframes noiseMove{
+    0%{transform:translate(0,0)}25%{transform:translate(-18px,9px)}
+    50%{transform:translate(11px,-14px)}75%{transform:translate(-7px,-6px)}100%{transform:translate(0,0)}}
+  #track{position:absolute;left:0;right:0;height:70px;top:-80px;opacity:.25;
+    background:linear-gradient(to bottom,rgba(255,255,255,0),rgba(255,255,255,.16),rgba(255,255,255,0));
+    animation:trackRoll 7.5s linear infinite}
+  @keyframes trackRoll{0%{top:-90px}100%{top:110%}}
+  #flash{position:absolute;inset:0;background:#fff;opacity:0}
+
+  /* ---------- SCREENS ---------- */
+  .screen{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;text-align:center;padding:24px;
+    background:#0a0a07 radial-gradient(ellipse at 50% 40%,#181710 0%,#080805 70%)}
+  .title{font-size:clamp(30px,7vw,74px);font-weight:bold;letter-spacing:6px;color:#f4e9a8;
+    text-shadow:3px 0 rgba(255,0,60,.75),-3px 0 rgba(0,255,255,.65),0 0 26px rgba(255,230,120,.35);
+    animation:glitch 3.2s steps(1) infinite}
+  @keyframes glitch{
+    0%,90%{transform:translate(0,0);letter-spacing:6px}
+    91%{transform:translate(-6px,2px) skewX(6deg);letter-spacing:11px}
+    93%{transform:translate(5px,-2px) skewX(-5deg);letter-spacing:3px}
+    95%{transform:translate(-2px,1px);letter-spacing:7px}
+    97%,100%{transform:translate(0,0);letter-spacing:6px}}
+  .sub{margin-top:14px;font-size:clamp(12px,1.6vw,16px);letter-spacing:5px;color:#b9b393;opacity:.9}
+  .rule{width:min(560px,86%);height:1px;margin:26px 0;background:linear-gradient(90deg,transparent,#7d7757,transparent)}
+  .btn{margin-top:8px;padding:14px 34px;font-family:inherit;font-size:17px;letter-spacing:4px;
+    color:#0d0d09;background:#ffe36e;border:0;cursor:pointer;font-weight:bold;
+    box-shadow:0 0 0 2px #0d0d09,0 0 26px rgba(255,227,110,.45);transition:.12s}
+  .btn:hover{background:#fff6c4;transform:translateY(-2px)}
+  .btn.ghost{background:transparent;color:#d8d2ae;box-shadow:0 0 0 2px #6d6748}
+  .btn.ghost:hover{background:rgba(255,255,255,.08)}
+  .ctrl{margin-top:26px;font-size:13px;line-height:2;color:#9c967a;letter-spacing:2px}
+  .ctrl b{color:#e9e2ba;background:rgba(255,255,255,.07);padding:1px 7px;border:1px solid #4b4733}
+  .warn{margin-top:22px;font-size:12px;color:#8d5b4f;letter-spacing:3px}
+  .badge{display:inline-block;font-size:12px;letter-spacing:5px;color:#ff6b6b;border:1px solid #6b3b3b;
+    padding:5px 12px;margin-bottom:20px;background:rgba(255,60,60,.06)}
+  .big{font-size:clamp(26px,5.4vw,58px);font-weight:bold;letter-spacing:5px;line-height:1.25}
+  .red{color:#ff5145;text-shadow:3px 0 rgba(255,0,60,.5),-3px 0 rgba(0,255,255,.4),0 0 24px rgba(255,60,40,.4)}
+  .green{color:#8dff9e;text-shadow:0 0 24px rgba(90,255,140,.4)}
+  #lose{background:rgba(4,4,4,.72)}
+  #face{position:absolute;inset:0;background-repeat:no-repeat;background-position:center 38%;
+    background-size:contain;opacity:.5;filter:contrast(1.5) saturate(.7);
+    animation:faceJump 1.6s cubic-bezier(.2,.9,.3,1) infinite alternate;mix-blend-mode:screen}
+  @keyframes faceJump{
+    0%{transform:scale(1.02) translate(0,0) rotate(0deg)}
+    20%{transform:scale(1.12) translate(-9px,4px) rotate(-1.4deg)}
+    40%{transform:scale(1.05) translate(11px,-6px) rotate(1.6deg)}
+    60%{transform:scale(1.16) translate(-5px,-9px) rotate(-.8deg)}
+    80%{transform:scale(1.03) translate(8px,7px) rotate(1.1deg)}
+    100%{transform:scale(1.1) translate(-7px,3px) rotate(-1.2deg)}}
+  .screenInner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center}
+  .stat{margin-top:16px;font-size:15px;letter-spacing:3px;color:#cfc89f}
+  .stat b{color:#ffe36e}
+  .tapeTag{position:absolute;top:26px;left:28px;font-size:12px;letter-spacing:4px;color:#8f8a6d;opacity:.8}
+  .tapeTag2{position:absolute;bottom:26px;right:28px;font-size:12px;letter-spacing:4px;color:#8f8a6d;opacity:.8}
+  #pause .big{font-size:clamp(22px,4vw,40px)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<!-- CAMCORDER HUD -->
+<div id="hud" class="hidden">
+  <div class="corner tl"></div><div class="corner tr"></div>
+  <div class="corner bl"></div><div class="corner br"></div>
+  <div id="rec"><span class="dot"></span>REC</div>
+  <div id="clock">JAN 01 1970 00:00:00</div>
+  <div id="tape">SP 00:00:00</div>
+  <div id="logs">SHIP'S LOGS <b id="logCount">0/5</b></div>
+  <div id="stWrap"><div class="lbl">STAMINA</div><div class="bar"><i id="stBar"></i></div></div>
+  <div id="battWrap"><div class="lbl">BATTERY</div><div class="bar"><i id="battBar"></i></div></div>
+  <div id="flashState">LIGHT: OFF</div>
+  <div id="msg"></div>
+  <div id="focus"></div>
+</div>
+
+<!-- VHS FX -->
+<div id="fx">
+  <div id="noise"></div><div id="scan"></div><div id="vig"></div>
+  <div id="track"></div><div id="flash"></div>
+</div>
+
+<!-- START -->
+<div id="start" class="screen">
+  <div class="tapeTag">TAPE 01 // RECOVERED FOOTAGE</div>
+  <div class="tapeTag2">CLARK INDUSTRIES — INTERNAL</div>
+  <div class="screenInner">
+    <div class="badge">CLASSIFIED — LEVEL 0 INCIDENT</div>
+    <div class="title">CLARK // BACKROOMS</div>
+    <div class="sub">CLARK vs. CAPTAIN CLARK</div>
+    <div class="rule"></div>
+    <div class="sub" style="letter-spacing:2px;line-height:1.9;max-width:640px;color:#a9a384">
+      You are CLARK — ordinary office worker. You have been relieved of the building.<br>
+      <span style="color:#ff8a7a">CAPTAIN CLARK</span> — your uniformed, unhinged alternate — is walking the yellow halls
+      looking for you. Recover <span style="color:#ffe36e">5 LOST SHIP'S LOGS</span>, unlock the exit fire door, and get out.
+    </div>
+    <button id="startBtn" class="btn">CLICK TO BEGIN</button>
+    <div class="ctrl">
+      <b>W A S D</b> MOVE &nbsp; <b>MOUSE</b> LOOK &nbsp; <b>SHIFT</b> SPRINT<br>
+      <b>F</b> FLASHLIGHT &nbsp; <b>ESC</b> RELEASE CURSOR / PAUSE
+    </div>
+    <div class="warn">HEADPHONES RECOMMENDED — HE HAS SPRINTING EARS</div>
+  </div>
+</div>
+
+<!-- PAUSE -->
+<div id="pause" class="screen hidden">
+  <div class="screenInner">
+    <div class="big">◼ TAPE PAUSED</div>
+    <div class="sub" style="margin-top:14px">CLICK TO RESUME THE FOOTAGE</div>
+    <button id="resumeBtn" class="btn ghost" style="margin-top:24px">RESUME</button>
+  </div>
+</div>
+
+<!-- LOSE -->
+<div id="lose" class="screen hidden">
+  <div id="face"></div>
+  <div class="screenInner">
+    <div class="big red">YOU HAVE BEEN<br>COURT-MARTIALED</div>
+    <div class="stat">CAPTAIN CLARK: "RELIEVING YOU OF DUTY, CLARK."</div>
+    <div class="stat" id="loseStat">LOGS RECOVERED: <b>0/5</b> — TAPE ENDS</div>
+    <button id="retryBtn" class="btn" style="margin-top:28px">REWIND &amp; RETRY</button>
+  </div>
+</div>
+
+<!-- WIN -->
+<div id="win" class="screen hidden">
+  <div class="screenInner">
+    <div class="badge" style="color:#8dff9e;border-color:#2f6b3c;background:rgba(60,255,120,.06)">EXIT FIRE DOOR — OPEN</div>
+    <div class="big green">YOU ESCAPED<br>LEVEL 0</div>
+    <div class="stat">TIME ON TAPE: <b id="winTime">00:00:00</b></div>
+    <div class="stat">LOGS RECOVERED: <b id="winLogs">5/5</b></div>
+    <div class="stat" style="opacity:.7">CAPTAIN CLARK IS STILL IN THERE. HE IS ALWAYS IN THERE.</div>
+    <button id="againBtn" class="btn" style="margin-top:28px">PLAY TAPE AGAIN</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* ================================================================
+   CLARK // BACKROOMS  —  single file 3D survival horror
+   ================================================================ */
+
+/* ---------------- CONFIG ---------------- */
+const CELL = 3.4;          // grid cell size (metres)
+const H    = 3.0;          // wall height
+const COLS = 25, ROWS = 25; // odd maze dimensions
+const HALF_X = COLS*CELL/2, HALF_Z = ROWS*CELL/2;
+const TOTAL_LOGS = 5;
+const EYE = 1.62, PR = 0.36;
+
+/* ---------------- DOM ---------------- */
+const $ = id => document.getElementById(id);
+const app=$('app'), hud=$('hud'), startScreen=$('start'), pauseScreen=$('pause'),
+      loseScreen=$('lose'), winScreen=$('win'), msgEl=$('msg'),
+      stBar=$('stBar'), battBar=$('battBar'), logCount=$('logCount'),
+      clockEl=$('clock'), tapeEl=$('tape'), flashState=$('flashState'),
+      faceEl=$('face'), flashEl=$('flash'), noiseEl=$('noise');
+
+/* ---------------- STATE ---------------- */
+let state = 'menu';        // menu | play | pause | dead | win
+const keys = {};
+let startTime = 0, elapsed = 0, dyingT = 0;
+let logs = 0, doorOpen = false;
+let msgTimer = 0;
+
+/* ---------------- HELPERS ---------------- */
+const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const irnd=n=>Math.floor(Math.random()*n);
+
+function rr(g,x,y,w,h,r){
+  g.beginPath();
+  g.moveTo(x+r,y); g.lineTo(x+w-r,y); g.quadraticCurveTo(x+w,y,x+w,y+r);
+  g.lineTo(x+w,y+h-r); g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  g.lineTo(x+r,y+h); g.quadraticCurveTo(x,y+h,x,y+h-r);
+  g.lineTo(x,y+r); g.quadraticCurveTo(x,y,x+r,y); g.closePath();
+}
+
+function fmtTime(s){
+  s=Math.max(0,Math.floor(s));
+  const h=Math.floor(s/3600), m=Math.floor(s/60)%60, x=s%60;
+  return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0');
+}
+const MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+function fmtClock(d){
+  return MON[d.getMonth()]+' '+String(d.getDate()).padStart(2,'0')+' '+d.getFullYear()+'  '
+    +String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'
+    +String(d.getSeconds()).padStart(2,'0');
+}
+
+function showMsg(text, dur){
+  msgEl.textContent = text;
+  msgEl.classList.add('on');
+  clearTimeout(msgTimer);
+  msgTimer = setTimeout(()=>msgEl.classList.remove('on'), (dur||3)*1000);
+}
+
+/* ================================================================
+   PROCEDURAL TEXTURES (canvas only — no external assets)
+   ================================================================ */
+function texFrom(canvas, rx, ry, srgb){
+  const t = new THREE.CanvasTexture(canvas);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(rx||1, ry||1);
+  t.anisotropy = MAX_ANISO;
+  if(srgb!==false) t.encoding = THREE.sRGBEncoding;
+  return t;
+}
+
+/* ---- shared procedural helpers ---- */
+function smoothstep(a,b,x){ const t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); }
+
+/* seamless value noise: lattice wraps at `p` cells so the result tiles */
+function vnoise(x,y,p){
+  const xi=Math.floor(x), yi=Math.floor(y);
+  const xf=x-xi, yf=y-yi;
+  const u=xf*xf*(3-2*xf), v=yf*yf*(3-2*yf);
+  const w=n=>((n%p)+p)%p;
+  const hash=(a,b)=>{
+    let n=(Math.imul(w(a),374761393)+Math.imul(w(b),668265263))|0;
+    n=(n^(n>>13))|0;
+    n=Math.imul(n,1274126177)|0;
+    n=(n^(n>>16))>>>0;
+    return n/4294967295;
+  };
+  const a=hash(xi,yi), b=hash(xi+1,yi), c=hash(xi,yi+1), d=hash(xi+1,yi+1);
+  return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;
+}
+/* fractal layer, still seamlessly tiling (u,v in lattice units, p = lattice period) */
+function fbm(u,v,p){
+  return vnoise(u,v,p)*0.58 + vnoise(u*2,v*2,p*2)*0.30 + vnoise(u*4,v*4,p*4)*0.12;
+}
+function blurField(F,w,h,r){
+  const a=new Float32Array(F.length), b=new Float32Array(F.length);
+  for(let y=0;y<h;y++){
+    const row=y*w;
+    for(let x=0;x<w;x++){
+      let s=0;
+      for(let k=-r;k<=r;k++) s+=F[row+(((x+k)%w+w)%w)];
+      a[row+x]=s/(2*r+1);
+    }
+  }
+  for(let y=0;y<h;y++){
+    for(let x=0;x<w;x++){
+      let s=0;
+      for(let k=-r;k<=r;k++) s+=a[((((y+k)%h+h)%h)*w)+x];
+      b[y*w+x]=s/(2*r+1);
+    }
+  }
+  return b;
+}
+/* tangent-space normal map from a height field (wraps at the edges -> seamless) */
+function heightToNormal(F,w,h,strength){
+  const c=document.createElement('canvas'); c.width=w; c.height=h;
+  const g=c.getContext('2d');
+  const img=g.createImageData(w,h), d=img.data;
+  for(let y=0;y<h;y++){
+    const rU=((y-1+h)%h)*w, rD=((y+1)%h)*w, r0=y*w;
+    for(let x=0;x<w;x++){
+      const cL=r0+((x-1+w)%w), cR=r0+((x+1)%w);
+      const nx=-(F[cR]-F[cL])*strength;
+      const ny=(F[rD+x]-F[rU+x])*strength;     // canvas y is flipped vs texture v
+      const inv=1/Math.sqrt(nx*nx+ny*ny+1);
+      const i=(r0+x)*4;
+      d[i]  =( nx*inv*0.5+0.5)*255;
+      d[i+1]=( ny*inv*0.5+0.5)*255;
+      d[i+2]=( inv*0.5+0.5)*255;
+      d[i+3]=255;
+    }
+  }
+  g.putImageData(img,0,0);
+  return c;
+}
+
+/* luminance of a canvas as a Float32 field (used to build relief masks) */
+function fieldOf(cv,S){
+  const t=cv.getContext('2d').getImageData(0,0,S,S).data;
+  const f=new Float32Array(S*S);
+  for(let i=0;i<S*S;i++) f[i]=t[i*4]/255;
+  return f;
+}
+/* radial blob that wraps across every canvas edge (no cut-off seams) */
+function blob(g,S,x,y,r,stops){
+  for(const dx of [-S,0,S]) for(const dy of [-S,0,S]){
+    const bx=x+dx, by=y+dy;
+    if(bx<-r||bx>S+r||by<-r||by>S+r) continue;
+    const gr=g.createRadialGradient(bx,by,0,bx,by,r);
+    for(const st of stops) gr.addColorStop(st[0],st[1]);
+    g.fillStyle=gr; g.beginPath(); g.arc(bx,by,r,0,7); g.fill();
+  }
+}
+/* vertical streak that wraps horizontally */
+function streak(g,S,x,y,w,h,stops){
+  for(const dx of [-S,0,S]){
+    const bx=x+dx;
+    if(bx<-w||bx>S+w) continue;
+    const gr=g.createLinearGradient(bx,y,bx,y+h);
+    for(const st of stops) gr.addColorStop(st[0],st[1]);
+    g.fillStyle=gr; g.fillRect(bx,y,w,h);
+  }
+}
+
+/* ---- damp yellow wallpaper (seamless, colour + relief) ---- */
+const SKIRT_F = 0.085;   // skirting board = bottom 8.5% of each wall face
+const CORNICE_F = 0.05;  // crown trim     = top 5% of each wall face
+
+function skirtProfile(t){          // t: 0 at floor -> 1 at top of board
+  if(t<=0||t>=1) return 0;
+  const face=smoothstep(0,0.12,t)*(1-smoothstep(0.84,1,t));
+  const cap =Math.exp(-Math.pow((t-0.78)/0.07,2))*0.50;
+  const foot=Math.exp(-Math.pow((t-0.14)/0.07,2))*0.30;
+  return 0.55*face+0.34*cap+0.26*foot;
+}
+function corniceProfile(t){       // t: 0 at ceiling -> 1 at bottom of band
+  if(t<=0||t>=1) return 0;
+  return 0.40*Math.sin(Math.PI*t);
+}
+
+function makeWallpaper(){
+  const S=512;
+  /* 8 columns x 7 rows keeps the motif square once the 3.4 x 3.0 m wall
+     face is taken into account, and puts the motif at a believable
+     wallpaper scale (~0.43 m repeat) instead of one giant blob per wall. */
+  const NC=8, NR=7, cw=S/NC, chh=S/NR, MS=0.45, LW=3.0/MS;
+
+  /* one damask motif — drawn identically into the relief mask and the
+     colour map so the print and its embossing can never disagree */
+  function motif(g,cx,cy,stroke,fill,hi){
+    g.save(); g.translate(cx,cy); g.scale(MS,MS);
+    g.strokeStyle=stroke; g.fillStyle=fill; g.lineWidth=LW;
+    g.beginPath(); g.ellipse(0,0,30,46,0,0,7); g.stroke();
+    g.beginPath(); g.ellipse(0,0,18,32,0,0,7); g.stroke();
+    g.beginPath(); g.moveTo(0,-56); g.quadraticCurveTo(20,-30,0,-14); g.quadraticCurveTo(-20,-30,0,-56); g.fill();
+    g.beginPath(); g.moveTo(0,56);  g.quadraticCurveTo(20,30,0,14);  g.quadraticCurveTo(-20,30,0,56);  g.fill();
+    g.beginPath(); g.moveTo(-44,0); g.quadraticCurveTo(-22,-16,-14,0); g.quadraticCurveTo(-22,16,-44,0); g.fill();
+    g.beginPath(); g.moveTo(44,0);  g.quadraticCurveTo(22,-16,14,0);  g.quadraticCurveTo(22,16,44,0);  g.fill();
+    g.lineWidth=2.4/MS;
+    g.beginPath(); g.arc(0,0,62,0,7); g.stroke();
+    if(hi){ g.strokeStyle=hi; g.lineWidth=1.7/MS;
+            g.beginPath(); g.arc(0,0,62,0,7); g.stroke(); }
+    g.restore();
+  }
+  const cells=[];
+  for(let j=0;j<NR;j++) for(let i=0;i<NC;i++) cells.push([cw*0.5+i*cw, chh*0.5+j*chh]);
+
+  /* ---- relief mask ---- */
+  const mc=document.createElement('canvas'); mc.width=mc.height=S;
+  const mg=mc.getContext('2d');
+  mg.fillStyle='#000'; mg.fillRect(0,0,S,S);
+  for(const p of cells) motif(mg, p[0], p[1], '#fff', '#fff', null);
+  const mask=blurField(fieldOf(mc,S), S,S, 2);
+
+  /* ---- height field ---- */
+  const H=new Float32Array(S*S);
+  for(let y=0;y<S;y++){
+    const skirt=skirtProfile((S-y)/(S*SKIRT_F));
+    const corn =corniceProfile(y/(S*CORNICE_F));
+    const row=y*S;
+    for(let x=0;x<S;x++){
+      const paper=fbm(x/8,y/8,64);        // broad paper undulation (512/8 = 64 -> tiles)
+      const tooth=vnoise(x/2,y/2,256);     // pressed-paper tooth
+      H[row+x]=paper*0.30+tooth*0.16+mask[row+x]*0.85+skirt+corn;
+    }
+  }
+  const normal=heightToNormal(H,S,S,5.5);
+
+  /* ---- colour ---- */
+  const c=document.createElement('canvas'); c.width=c.height=S;
+  const g=c.getContext('2d');
+  g.fillStyle='#c9b05c'; g.fillRect(0,0,S,S);
+
+  // broad damp mottling
+  for(let i=0;i<24;i++) blob(g,S,rnd(0,S),rnd(0,S),rnd(50,140),
+    [[0,'rgba(150,124,54,0.11)'],[1,'rgba(150,124,54,0)']]);
+
+  // roll joints, aligned to the motif columns so they read as paper edges
+  for(let i=0;i<NC;i++){
+    const x=i*cw;
+    g.fillStyle='rgba(88,70,24,0.20)'; g.fillRect(x,0,1.5,S);
+    g.fillStyle='rgba(255,248,208,0.13)'; g.fillRect(x+1.5,0,1,S);
+  }
+
+  // the print itself
+  for(const p of cells)
+    motif(g, p[0], p[1], 'rgba(96,74,22,0.32)', 'rgba(104,80,24,0.20)', 'rgba(255,246,196,0.15)');
+
+  // staining that sits ON TOP of the print
+  for(let i=0;i<18;i++){
+    const dark = Math.random()<0.45;
+    blob(g,S,rnd(0,S),rnd(0,S),rnd(30,110), dark
+      ? [[0,'rgba(78,66,30,0.32)'],[0.6,'rgba(90,80,44,0.10)'],[1,'rgba(90,80,44,0)']]
+      : [[0,'rgba(96,88,52,0.24)'],[0.6,'rgba(90,80,44,0.10)'],[1,'rgba(90,80,44,0)']]);
+  }
+  // gravity drips
+  for(let i=0;i<16;i++){
+    const w=rnd(2,7), len=rnd(30,150);
+    streak(g,S, rnd(0,S), rnd(0,S-len), w, len,
+      [[0,'rgba(84,70,30,0.30)'],[1,'rgba(84,70,30,0)']]);
+  }
+
+  // per-pixel grain
+  const img=g.getImageData(0,0,S,S), d=img.data;
+  for(let i=0;i<d.length;i+=4){
+    const n=(Math.random()-0.5)*26;
+    d[i]+=n; d[i+1]+=n; d[i+2]+=n*0.8;
+  }
+  g.putImageData(img,0,0);
+
+  /* ---- skirting board + crown trim (last, so they stay crisp) ---- */
+  const sh=S*SKIRT_F;
+  const sg=g.createLinearGradient(0,S-sh,0,S);
+  sg.addColorStop(0,'#5a5346'); sg.addColorStop(0.35,'#453f34'); sg.addColorStop(1,'#2e2a22');
+  g.fillStyle=sg; g.fillRect(0,S-sh,S,sh);
+  g.fillStyle='rgba(255,246,214,0.20)'; g.fillRect(0,S-sh+sh*0.74,S,2);   // cap highlight
+  g.fillStyle='rgba(0,0,0,0.45)';       g.fillRect(0,S-sh+sh*0.88,S,3);   // shadow under cap
+  g.fillStyle='rgba(0,0,0,0.55)';       g.fillRect(0,S-3,S,3);            // floor junction
+  g.fillStyle='rgba(0,0,0,0.40)';       g.fillRect(0,S-sh-4,S,4);         // shade above the board
+
+  const chh2=S*CORNICE_F;
+  const cg=g.createLinearGradient(0,0,0,chh2);
+  cg.addColorStop(0,'#8f7c3f'); cg.addColorStop(0.45,'#c4ab59'); cg.addColorStop(1,'#b39c4d');
+  g.fillStyle=cg; g.fillRect(0,0,S,chh2);
+  g.fillStyle='rgba(255,250,220,0.35)'; g.fillRect(0,chh2*0.42,S,3);
+  g.fillStyle='rgba(0,0,0,0.35)';       g.fillRect(0,chh2-4,S,4);
+
+  return {color:c, normal:normal};
+}
+
+/* ---- stained office carpet (seamless, colour + relief) ---- */
+function makeCarpet(){
+  const S=512, T=S/4;
+  const c=document.createElement('canvas'); c.width=c.height=S;
+  const g=c.getContext('2d');
+  g.fillStyle='#8d8470'; g.fillRect(0,0,S,S);
+  const img=g.getImageData(0,0,S,S), d=img.data;
+  for(let i=0;i<d.length;i+=4){
+    const n=(Math.random()-0.5)*44;
+    d[i]+=n; d[i+1]+=n; d[i+2]+=n*0.9;
+  }
+  g.putImageData(img,0,0);
+
+  // pile speckle — re-drawn across the edge so no fibre is ever sliced
+  for(let i=0;i<9000;i++){
+    const x=rnd(0,S), y=rnd(0,S), w=rnd(1,2.4), h=rnd(1,2.4);
+    g.fillStyle = Math.random()<0.5 ? 'rgba(60,54,42,0.35)' : 'rgba(178,170,146,0.28)';
+    g.fillRect(x,y,w,h);
+    if(x+w>S) g.fillRect(x-S,y,w,h);
+    if(y+h>S) g.fillRect(x,y-S,w,h);
+    if(x+w>S && y+h>S) g.fillRect(x-S,y-S,w,h);
+  }
+
+  // ground-in dirt
+  for(let i=0;i<18;i++)
+    blob(g,S, rnd(0,S), rnd(0,S), rnd(40,130),
+      [[0,'rgba(58,52,38,0.24)'],[1,'rgba(58,52,38,0)']]);
+
+  // tile joints — i<=4 so the joint sitting on the texture edge keeps its full width
+  g.fillStyle='rgba(40,36,28,0.35)';
+  for(let i=0;i<=4;i++){ const p=i*T; g.fillRect(p-1,0,2,S); g.fillRect(0,p-1,S,2); }
+  g.fillStyle='rgba(200,192,166,0.14)';
+  for(let i=0;i<4;i++){ const p=i*T+2; g.fillRect(p,0,1,S); g.fillRect(0,p,S,1); }
+
+  const H=new Float32Array(S*S);
+  for(let y=0;y<S;y++){
+    const dy=y%T, gy=Math.min(dy,T-dy);
+    const row=y*S;
+    for(let x=0;x<S;x++){
+      const dx=x%T, gx=Math.min(dx,T-dx);
+      const groove=Math.exp(-Math.pow(Math.min(gx,gy)/2.2,2))*0.95;
+      const fiber=vnoise(x/2,y/2,256);
+      const weave=(Math.sin(x*Math.PI*2*16/S)*0.5+0.5)*(Math.sin(y*Math.PI*2*16/S)*0.5+0.5);
+      H[row+x]=fiber*0.45+weave*0.35+groove;
+    }
+  }
+  return {color:c, normal:heightToNormal(H,S,S,7.0)};
+}
+
+/* ---- acoustic ceiling tiles (seamless, colour + relief) ---- */
+function makeCeiling(){
+  const S=256, T=S/2;
+  const c=document.createElement('canvas'); c.width=c.height=S;
+  const g=c.getContext('2d');
+  g.fillStyle='#d6d2c1'; g.fillRect(0,0,S,S);
+  const img=g.getImageData(0,0,S,S), d=img.data;
+  for(let i=0;i<d.length;i+=4){ const n=(Math.random()-0.5)*20; d[i]+=n; d[i+1]+=n; d[i+2]+=n; }
+  g.putImageData(img,0,0);
+
+  /* perforations — generated once so colour and relief agree exactly.
+     They are kept 3px clear of every joint, so nothing lands on an edge. */
+  const dots=[], half=S/2;
+  for(let i=0;i<2600;i++){
+    const x=rnd(0,S), y=rnd(0,S);
+    const gx=Math.min(x%half, half-(x%half)), gy=Math.min(y%half, half-(y%half));
+    if(gx<3 || gy<3) continue;
+    dots.push(x,y);
+    g.fillStyle='rgba(120,116,102,0.5)';
+    g.fillRect(x,y,1.6,1.6);
+  }
+
+  // T-bar grid — i<=4 keeps the edge joint full width
+  g.fillStyle='rgba(70,66,54,0.85)';
+  for(let i=0;i<=4;i++){ const p=i*T; g.fillRect(p-2,0,4,S); g.fillRect(0,p-2,S,4); }
+  g.strokeStyle='rgba(255,255,255,0.35)'; g.lineWidth=1.5;
+  g.strokeRect(3,3,T-6,T-6); g.strokeRect(T+3,3,T-6,T-6);
+  g.strokeRect(3,T+3,T-6,T-6); g.strokeRect(T+3,T+3,T-6,T-6);
+
+  // water stains
+  for(let i=0;i<6;i++)
+    blob(g,S, rnd(0,S), rnd(0,S), rnd(26,70),
+      [[0,'rgba(146,126,72,0.30)'],[1,'rgba(146,126,72,0)']]);
+
+  /* relief mask */
+  const dc=document.createElement('canvas'); dc.width=dc.height=S;
+  const dg=dc.getContext('2d');
+  dg.fillStyle='#000'; dg.fillRect(0,0,S,S);
+  dg.fillStyle='#fff';
+  for(let i=0;i<dots.length;i+=2) dg.fillRect(dots[i],dots[i+1],1.6,1.6);
+  const dm=blurField(fieldOf(dc,S), S,S, 1);
+
+  const H=new Float32Array(S*S);
+  for(let y=0;y<S;y++){
+    const dy=y%T, gy=Math.min(dy,T-dy);
+    const row=y*S;
+    for(let x=0;x<S;x++){
+      const dx=x%T, gx=Math.min(dx,T-dx);
+      const groove=Math.exp(-Math.pow(Math.min(gx,gy)/1.8,2))*0.85;
+      H[row+x]=fbm(x/8,y/8,32)*0.22+0.20-dm[row+x]*0.55-groove;   // 256/8 = 32 -> tiles
+    }
+  }
+  return {color:c, normal:heightToNormal(H,S,S,6.0)};
+}
+
+/* ---- ship's log / keycard ---- */
+function makeLogCard(n){
+  const W=256,Hh=384, c=document.createElement('canvas'); c.width=W; c.height=Hh;
+  const g=c.getContext('2d');
+  g.fillStyle='#e9dfb6'; g.fillRect(0,0,W,Hh);
+  const img=g.getImageData(0,0,W,Hh), d=img.data;
+  for(let i=0;i<d.length;i+=4){ const k=(Math.random()-0.5)*22; d[i]+=k; d[i+1]+=k; d[i+2]+=k*0.6; }
+  g.putImageData(img,0,0);
+  g.fillStyle='#1c2436'; g.fillRect(0,0,W,54);
+  g.fillStyle='#ffe36e'; g.font='bold 26px Courier New, monospace';
+  g.fillText("SHIP'S LOG", 14, 37);
+  g.fillStyle='#c9c39c'; g.font='16px Courier New, monospace';
+  g.fillText('CLARK INDUSTRIES', 14, 84);
+  g.fillStyle='#8a8360'; g.font='14px Courier New, monospace';
+  g.fillText('FILE 0'+n+' / LEVEL 0', 14, 108);
+  g.fillStyle='#3a3626';
+  for(let i=0;i<11;i++){ g.fillRect(14, 132+i*17, rnd(60,W-40), 5); }
+  g.fillStyle='#b03a2e'; g.fillRect(14, Hh-72, W-28, 40);
+  g.fillStyle='#fff'; g.font='bold 20px Courier New, monospace';
+  g.fillText('KEYCARD // '+(n)+' OF 5', 24, Hh-45);
+  g.fillStyle='#1c2436';
+  for(let i=0;i<26;i++) g.fillRect(W-70+i*2, Hh-118, rnd(1,4), 34);
+  g.strokeStyle='rgba(60,50,20,.5)'; g.lineWidth=4; g.strokeRect(2,2,W-4,Hh-4);
+  return c;
+}
+
+/* ---- fire exit door ----
+   canvas aspect matches the slab face (3.196 x 2.20 m) so nothing is stretched */
+function makeDoor(){
+  const W=448,Hh=308, c=document.createElement('canvas'); c.width=W; c.height=Hh;
+  const g=c.getContext('2d');
+  const gr=g.createLinearGradient(0,0,W,0);
+  gr.addColorStop(0,'#8f1d14'); gr.addColorStop(.4,'#c23a25');
+  gr.addColorStop(.6,'#a82c1c'); gr.addColorStop(1,'#7c170f');
+  g.fillStyle=gr; g.fillRect(0,0,W,Hh);
+  g.fillStyle='rgba(0,0,0,.22)';
+  for(let y=34;y<Hh;y+=52) g.fillRect(0,y,W,5);
+  g.strokeStyle='rgba(255,180,150,.25)'; g.lineWidth=3;
+  g.strokeRect(10,10,W-20,Hh-20);
+  // push bar
+  const barY=Hh*0.60;
+  g.fillStyle='#cfd4d8'; g.fillRect(0,barY,W,24);
+  g.fillStyle='#7d848a'; g.fillRect(0,barY+20,W,8);
+  g.textAlign='center';
+  g.fillStyle='#101010'; g.font='bold 42px Courier New, monospace';
+  g.fillText('FIRE', W/2, 66); g.fillText('EXIT', W/2, 116);
+  g.fillStyle='rgba(255,255,255,.85)'; g.font='bold 22px Courier New, monospace';
+  g.fillText('PUSH TO OPEN', W/2, barY-16);
+  g.textAlign='left';
+  g.fillStyle='rgba(0,0,0,.3)';
+  for(let i=0;i<400;i++) g.fillRect(rnd(0,W),rnd(0,Hh),rnd(1,4),rnd(1,4));
+  return c;
+}
+
+/* ---- EXIT sign ---- */
+function makeSign(text, color){
+  const W=256,Hh=128, c=document.createElement('canvas'); c.width=W; c.height=Hh;
+  const g=c.getContext('2d');
+  g.fillStyle='#0b0b0b'; g.fillRect(0,0,W,Hh);
+  g.strokeStyle=color; g.lineWidth=8; g.strokeRect(6,6,W-12,Hh-12);
+  g.fillStyle=color; g.font='bold 62px Courier New, monospace';
+  g.textAlign='center'; g.textBaseline='middle';
+  g.shadowColor=color; g.shadowBlur=22;
+  g.fillText(text, W/2, Hh/2+4);
+  return c;
+}
+
+/* ---- radial halo sprite ---- */
+function makeHalo(inner, outer){
+  const S=128, c=document.createElement('canvas'); c.width=c.height=S;
+  const g=c.getContext('2d');
+  const gr=g.createRadialGradient(S/2,S/2,0,S/2,S/2,S/2);
+  gr.addColorStop(0,inner);
+  gr.addColorStop(0.35,outer);
+  gr.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=gr; g.fillRect(0,0,S,S);
+  return c;
+}
+
+/* ---- CRT static overlay ---- */
+function makeStatic(){
+  const S=128, c=document.createElement('canvas'); c.width=c.height=S;
+  const g=c.getContext('2d');
+  const img=g.createImageData(S,S), d=img.data;
+  for(let i=0;i<d.length;i+=4){
+    const v=Math.random()*255;
+    d[i]=d[i+1]=d[i+2]=v; d[i+3]=Math.random()<0.55?255:60;
+  }
+  g.putImageData(img,0,0);
+  return c.toDataURL();
+}
+
+/* ================================================================
+   MAZE GENERATION
+   ================================================================ */
+let grid=[], doorCx=0, doorCy=0, spawnCell={x:1,y:1};
+
+function generateMaze(){
+  for(let y=0;y<ROWS;y++) grid.push(new Array(COLS).fill(1));
+  const stack=[[1,1]]; grid[1][1]=0;
+  const dirs=[[2,0],[-2,0],[0,2],[0,-2]];
+  while(stack.length){
+    const cur=stack[stack.length-1], cx=cur[0], cy=cur[1];
+    const opts=dirs.filter(d=>{
+      const nx=cx+d[0], ny=cy+d[1];
+      return nx>0&&ny>0&&nx<COLS-1&&ny<ROWS-1&&grid[ny][nx]===1;
+    });
+    if(!opts.length){ stack.pop(); continue; }
+    const d=opts[irnd(opts.length)];
+    grid[cy+d[1]/2][cx+d[0]/2]=0;
+    grid[cy+d[1]][cx+d[0]]=0;
+    stack.push([cx+d[0], cy+d[1]]);
+  }
+  // braid: knock through some dead-ends so corridors loop (better chases)
+  for(let y=1;y<ROWS-1;y++) for(let x=1;x<COLS-1;x++){
+    if(grid[y][x]!==1) continue;
+    const h = grid[y][x-1]===0 && grid[y][x+1]===0;
+    const v = grid[y-1][x]===0 && grid[y+1][x]===0;
+    if((h||v) && Math.random()<0.16) grid[y][x]=0;
+  }
+  // choose exit alcove: rightmost floor column, farthest from spawn
+  const dist=bfsDist(1,1);
+  let best=-1, bc={x:0,y:0};
+  for(let y=1;y<ROWS-1;y++) if(grid[y][COLS-2]===0){
+    const idx=y*COLS+(COLS-2);
+    if(dist[idx]>best){ best=dist[idx]; bc={x:COLS-2,y:y}; }
+  }
+  doorCx=COLS-1; doorCy=bc.y;
+  grid[doorCy][doorCx]=0;      // alcove floor (collision handled by isWall)
+  spawnCell={x:1,y:1};
+}
+
+function isWall(cx,cy){
+  if(cx<0||cy<0||cx>=COLS||cy>=ROWS) return true;
+  if(cx===doorCx&&cy===doorCy) return !doorOpen;
+  return grid[cy][cx]===1;
+}
+const cellCX = x => Math.floor(x/CELL + COLS/2);
+const cellCY = z => Math.floor(z/CELL + ROWS/2);
+const cellX  = cx => (cx - COLS/2 + 0.5)*CELL;
+const cellY  = cy => (cy - ROWS/2 + 0.5)*CELL;
+
+function isBlocked(x,z,r){
+  const x0=Math.floor((x-r)/CELL+COLS/2), x1=Math.floor((x+r)/CELL+COLS/2);
+  const z0=Math.floor((z-r)/CELL+ROWS/2), z1=Math.floor((z+r)/CELL+ROWS/2);
+  for(let cy=z0;cy<=z1;cy++) for(let cx=x0;cx<=x1;cx++){
+    if(!isWall(cx,cy)) continue;
+    const ax=(cx-COLS/2)*CELL, bx=ax+CELL, az=(cy-ROWS/2)*CELL, bz=az+CELL;
+    const nx=clamp(x,ax,bx), nz=clamp(z,az,bz);
+    const dx=x-nx, dz=z-nz;
+    if(dx*dx+dz*dz < r*r) return true;
+  }
+  return false;
+}
+
+function hasLOS(ax,az,bx,bz){
+  const dx=bx-ax, dz=bz-az, len=Math.hypot(dx,dz);
+  const steps=Math.max(2, Math.ceil(len/0.4));
+  for(let i=1;i<steps;i++){
+    const t=i/steps;
+    if(isWall(cellCX(ax+dx*t), cellCY(az+dz*t))) return false;
+  }
+  return true;
+}
+
+function bfsDist(sx,sy){
+  const dist=new Int32Array(COLS*ROWS).fill(-1);
+  const q=[sy*COLS+sx]; dist[sy*COLS+sx]=0;
+  let head=0;
+  while(head<q.length){
+    const cur=q[head++], cx=cur%COLS, cy=(cur/COLS)|0, d=dist[cur];
+    const nb=[[1,0],[-1,0],[0,1],[0,-1]];
+    for(const n of nb){
+      const nx=cx+n[0], ny=cy+n[1];
+      if(nx<0||ny<0||nx>=COLS||ny>=ROWS) continue;
+      if(isWall(nx,ny)) continue;
+      const ni=ny*COLS+nx;
+      if(dist[ni]!==-1) continue;
+      dist[ni]=d+1; q.push(ni);
+    }
+  }
+  return dist;
+}
+
+function bfsPath(sx,sy,tx,ty){
+  if(sx===tx&&sy===ty) return [];
+  const prev=new Int32Array(COLS*ROWS).fill(-2);
+  const q=[sy*COLS+sx]; prev[sy*COLS+sx]=-1;
+  let head=0, found=false;
+  const goal=ty*COLS+tx;
+  while(head<q.length){
+    const cur=q[head++];
+    if(cur===goal){ found=true; break; }
+    const cx=cur%COLS, cy=(cur/COLS)|0;
+    const nb=[[1,0],[-1,0],[0,1],[0,-1]];
+    for(const n of nb){
+      const nx=cx+n[0], ny=cy+n[1];
+      if(nx<0||ny<0||nx>=COLS||ny>=ROWS) continue;
+      if(isWall(nx,ny)) continue;
+      const ni=ny*COLS+nx;
+      if(prev[ni]!==-2) continue;
+      prev[ni]=cur; q.push(ni);
+    }
+  }
+  if(!found) return [];
+  const path=[]; let cur=goal;
+  while(cur!==-1 && prev[cur]!==-1){
+    path.push({x:cur%COLS, y:(cur/COLS)|0});
+    cur=prev[cur];
+  }
+  path.reverse();
+  return path;
+}
+/* ================================================================
+   THREE.JS SCENE
+   ================================================================ */
+const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 1.75));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.4;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+app.appendChild(renderer.domElement);
+const MAX_ANISO = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0d0c07);
+scene.fog = new THREE.FogExp2(0x0d0c07, 0.055);
+
+const camera = new THREE.PerspectiveCamera(74, window.innerWidth/window.innerHeight, 0.1, 150);
+camera.rotation.order = 'YXZ';
+scene.add(camera);
+
+generateMaze();
+
+/* ---- materials: colour maps are sRGB, normal maps stay linear ---- */
+const wp = makeWallpaper(), cp = makeCarpet(), tp = makeCeiling();
+const wallTex  = texFrom(wp.color,  1, 1);
+const wallNrm  = texFrom(wp.normal, 1, 1, false);
+const floorTex = texFrom(cp.color,  COLS*2, ROWS*2);
+const floorNrm = texFrom(cp.normal, COLS*2, ROWS*2, false);
+const ceilTex  = texFrom(tp.color,  COLS*3, ROWS*3);
+const ceilNrm  = texFrom(tp.normal, COLS*3, ROWS*3, false);
+
+const matWall  = new THREE.MeshStandardMaterial({map:wallTex,  normalMap:wallNrm,
+  normalScale:new THREE.Vector2(0.85,0.85), roughness:0.94, metalness:0.0});
+const matFloor = new THREE.MeshStandardMaterial({map:floorTex, normalMap:floorNrm,
+  normalScale:new THREE.Vector2(1.15,1.15), roughness:1.0,  metalness:0.0});
+const matCeil  = new THREE.MeshStandardMaterial({map:ceilTex,  normalMap:ceilNrm,
+  normalScale:new THREE.Vector2(0.8,0.8),   roughness:0.96, metalness:0.0});
+
+/* ---- floor & ceiling ----
+   The ceiling never casts shadows (the lights live under it) and the walls
+   are pushed 2cm below the floor and 3cm above the ceiling so no two faces
+   are ever coplanar. */
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(COLS*CELL, ROWS*CELL), matFloor);
+floor.rotation.x = -Math.PI/2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+const ceil = new THREE.Mesh(new THREE.PlaneGeometry(COLS*CELL, ROWS*CELL), matCeil);
+ceil.rotation.x = Math.PI/2;
+ceil.position.y = H;
+ceil.receiveShadow = true;
+scene.add(ceil);
+
+/* ---- instanced walls ---- */
+let wallCells=[];
+for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++) if(grid[y][x]===1) wallCells.push({x,y});
+const WALL_BOT=-0.02, WALL_TOP=H+0.03;
+const wallGeo = new THREE.BoxGeometry(CELL, WALL_TOP-WALL_BOT, CELL);
+const walls = new THREE.InstancedMesh(wallGeo, matWall, wallCells.length);
+const tmpM = new THREE.Matrix4();
+wallCells.forEach((c,i)=>{
+  tmpM.makeTranslation(cellX(c.x), (WALL_TOP+WALL_BOT)/2, cellY(c.y));
+  walls.setMatrixAt(i, tmpM);
+});
+walls.instanceMatrix.needsUpdate = true;
+walls.frustumCulled = false;   // instances span the whole maze — never cull
+walls.castShadow = true;
+walls.receiveShadow = true;
+scene.add(walls);
+
+/* ---- lighting ---- */
+const hemi = new THREE.HemisphereLight(0x6a6244, 0x1a1812, 0.62);
+scene.add(hemi);
+
+const LIGHT_POOL = 6;
+const pool = [];
+for(let i=0;i<LIGHT_POOL;i++){
+  // distance kept short so a fixture cannot bleed through the wall next door
+  const p = new THREE.PointLight(0xffe9b8, 0, 8.5, 1.7);
+  p.position.set(0, H-0.28, 0);
+  scene.add(p); pool.push(p);
+}
+
+/* ---- ceiling fluorescent fixtures: metal housing + flickering lens ---- */
+const fixtures=[];
+const houseCells=[];
+const lensGeo  = new THREE.PlaneGeometry(1.6, 0.72);
+const houseGeo = new THREE.BoxGeometry(1.9, 0.14, 0.98);
+const houseMat = new THREE.MeshStandardMaterial({color:0x8c9096, roughness:0.5, metalness:0.7});
+function addFixture(x,z){
+  const mat = new THREE.MeshBasicMaterial({color:0xfff8d6, side:THREE.DoubleSide});
+  mat.toneMapped = false;                       // the tube itself stays blown out
+  const lens = new THREE.Mesh(lensGeo, mat);
+  lens.rotation.x = Math.PI/2;
+  lens.position.set(x, H-0.115, z);
+  scene.add(lens);
+  fixtures.push({mesh:lens, mat:mat, pos:lens.position, f:1, phase:Math.random()*10,
+    speed:rnd(6,14), drop:0, chg:rnd(0.4,2.6)});
+  houseCells.push({x:x, y:H-0.05, z:z});
+}
+for(let y=1;y<ROWS-1;y++) for(let x=1;x<COLS-1;x++){
+  if(grid[y][x]!==0) continue;
+  if(x%3!==1 || y%3!==1) continue;
+  addFixture(cellX(x), cellY(y));
+}
+if(!fixtures.length){ // safety: guarantee at least a few lights
+  for(let i=0;i<6;i++) addFixture(cellX(1+irnd(COLS-2)), cellY(1+irnd(ROWS-2)));
+}
+if(houseCells.length){
+  const houses = new THREE.InstancedMesh(houseGeo, houseMat, houseCells.length);
+  houseCells.forEach((p,i)=>{ tmpM.makeTranslation(p.x,p.y,p.z); houses.setMatrixAt(i,tmpM); });
+  houses.instanceMatrix.needsUpdate = true;
+  houses.receiveShadow = true;
+  scene.add(houses);
+}
+
+/* ---- flashlight (child of the camera, casts real shadows) ---- */
+const flash = new THREE.SpotLight(0xfff2cf, 0, 40, Math.PI*0.17, 0.55, 1.15);
+flash.position.set(0.16, -0.14, 0.05);
+flash.castShadow = true;
+flash.shadow.mapSize.set(1024,1024);
+flash.shadow.camera.near = 0.15;
+flash.shadow.camera.far = 42;
+flash.shadow.bias = -0.0004;
+flash.shadow.normalBias = 0.035;
+camera.add(flash);
+const flashTarget = new THREE.Object3D();
+flashTarget.position.set(0, -0.05, -1);
+camera.add(flashTarget);
+flash.target = flashTarget;
+
+/* ---- drifting dust motes (camera-relative field) ---- */
+const DUST_N = 420;
+const dustPos = new Float32Array(DUST_N*3);
+const dustVel = new Float32Array(DUST_N*3);
+for(let i=0;i<DUST_N;i++){
+  const i3=i*3;
+  dustPos[i3]=rnd(-9,9); dustPos[i3+1]=rnd(0.1,2.9); dustPos[i3+2]=rnd(-9,9);
+  dustVel[i3]=rnd(-0.06,0.06); dustVel[i3+1]=rnd(-0.02,0.05); dustVel[i3+2]=rnd(-0.06,0.06);
+}
+const dustGeo = new THREE.BufferGeometry();
+dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos,3));
+const dustMat = new THREE.PointsMaterial({
+  size:0.05, map:new THREE.CanvasTexture(makeHalo('rgba(255,244,214,1)','rgba(255,236,190,0)')),
+  color:0xfff3d4, transparent:true, opacity:0.4, depthWrite:false,
+  blending:THREE.AdditiveBlending, sizeAttenuation:true, fog:true});
+const dust = new THREE.Points(dustGeo, dustMat);
+dust.frustumCulled = false;
+scene.add(dust);
+
+function updateDust(dt){
+  for(let i=0;i<DUST_N;i++){
+    const i3=i*3;
+    dustPos[i3]   += dustVel[i3]*dt;
+    dustPos[i3+1] += dustVel[i3+1]*dt;
+    dustPos[i3+2] += dustVel[i3+2]*dt;
+    if(dustPos[i3]>9)   dustPos[i3]-=18; else if(dustPos[i3]<-9)   dustPos[i3]+=18;
+    if(dustPos[i3+2]>9) dustPos[i3+2]-=18; else if(dustPos[i3+2]<-9) dustPos[i3+2]+=18;
+    if(dustPos[i3+1]>2.9) dustPos[i3+1]=0.1; else if(dustPos[i3+1]<0.1) dustPos[i3+1]=2.9;
+  }
+  dustGeo.attributes.position.needsUpdate = true;
+  dust.position.set(player.pos.x, 0, player.pos.z);
+}
+
+
+/* ================================================================
+   EXIT FIRE DOOR
+   ================================================================ */
+const doorMat = new THREE.MeshStandardMaterial({map:texFrom(makeDoor(),1,1), roughness:0.7, metalness:0.25});
+const doorMesh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 2.2, CELL*0.94), doorMat);
+const doorX = HALF_X - 0.12;
+const doorZ = cellY(doorCy);
+doorMesh.position.set(doorX, 1.1, doorZ);
+doorMesh.castShadow = true;
+doorMesh.receiveShadow = true;
+scene.add(doorMesh);
+
+/* steel frame at the MOUTH of the recess — jambs and transom sit flush with the
+   corridor wall (x = 39.1), so the slab can slide up at the back without ever
+   intersecting them */
+const frameMat = new THREE.MeshStandardMaterial({color:0x3c4046, roughness:0.55, metalness:0.55});
+const openW = CELL*0.94, jw = 0.18, fw = 0.26, jambH = 2.2;
+const headH = H - jambH, headY = jambH + headH/2;   // transom runs to the ceiling
+const frameX = cellX(doorCx) - CELL/2 + fw/2;       // front face flush with the wall
+function frameBox(sx,sy,sz,px,py,pz){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz), frameMat);
+  m.position.set(px,py,pz);
+  m.castShadow=true; m.receiveShadow=true;
+  scene.add(m);
+}
+frameBox(fw, jambH, jw, frameX, jambH/2, doorZ-openW/2-jw/2);
+frameBox(fw, jambH, jw, frameX, jambH/2, doorZ+openW/2+jw/2);
+frameBox(fw, headH, openW+jw*2, frameX, headY, doorZ);
+
+/* the void outside the door */
+const beyond = new THREE.Mesh(new THREE.PlaneGeometry(CELL, H),
+  new THREE.MeshBasicMaterial({color:0x000000, side:THREE.DoubleSide, fog:false}));
+beyond.rotation.y = -Math.PI/2;
+beyond.position.set(HALF_X+0.03, H/2, doorZ);
+scene.add(beyond);
+
+const doorLight = new THREE.PointLight(0xff3220, 5.0, 11, 1.6);
+doorLight.position.set(doorX-1.4, 2.5, doorZ);
+scene.add(doorLight);
+
+const signLocked = new THREE.MeshBasicMaterial({map:texFrom(makeSign('EXIT','#ff3b30'),1,1), side:THREE.DoubleSide});
+const signOpen   = new THREE.MeshBasicMaterial({map:texFrom(makeSign('EXIT','#4dff87'),1,1), side:THREE.DoubleSide});
+const signMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.3,0.65), signLocked);
+signMesh.position.set(frameX-fw/2-0.02, headY, doorZ);   // on the transom, at the mouth
+signMesh.rotation.y = -Math.PI/2;
+scene.add(signMesh);
+
+function makeCaptainBody(){
+  const W=256, Hh=512, c=document.createElement('canvas'); c.width=W; c.height=Hh;
+  const g=c.getContext('2d');
+  g.clearRect(0,0,W,Hh);
+  const SKIN='#c39a78', SKIN2='#9d7455';
+
+  /* ---- legs + boots ---- */
+  const legG=g.createLinearGradient(90,0,170,0);
+  legG.addColorStop(0,'#0d1220'); legG.addColorStop(0.45,'#1a2135'); legG.addColorStop(1,'#0a0e19');
+  g.fillStyle=legG;
+  rr(g,95,318,30,172,9); g.fill();
+  rr(g,131,318,30,172,9); g.fill();
+  const bootG=g.createLinearGradient(0,466,0,502);
+  bootG.addColorStop(0,'#171a22'); bootG.addColorStop(1,'#05060a');
+  g.fillStyle=bootG;
+  rr(g,84,468,46,34,7); g.fill();
+  rr(g,126,468,46,34,7); g.fill();
+  g.fillStyle='rgba(255,255,255,0.10)';
+  rr(g,88,470,38,6,3); g.fill(); rr(g,130,470,38,6,3); g.fill();
+
+  /* ---- greatcoat ---- */
+  const coat=g.createLinearGradient(60,190,200,350);
+  coat.addColorStop(0,'#26314e'); coat.addColorStop(0.42,'#161d31'); coat.addColorStop(1,'#0d1220');
+  g.fillStyle=coat;
+  g.beginPath();
+  g.moveTo(72,198); g.quadraticCurveTo(128,170,184,198);
+  g.lineTo(194,338); g.quadraticCurveTo(128,356,62,338); g.closePath(); g.fill();
+  g.fillStyle='rgba(120,150,210,0.10)';                       // lit side
+  g.beginPath(); g.moveTo(72,198); g.quadraticCurveTo(100,180,128,176);
+  g.lineTo(120,352); g.quadraticCurveTo(88,348,62,338); g.closePath(); g.fill();
+  g.fillStyle='#0b0f1b';                                      // front placket
+  g.beginPath(); g.moveTo(128,184); g.lineTo(108,344); g.lineTo(128,350); g.lineTo(148,344); g.closePath(); g.fill();
+
+  /* ---- shoulders / epaulettes ---- */
+  g.fillStyle='#0e1322';
+  rr(g,64,192,48,28,12); g.fill(); rr(g,144,192,48,28,12); g.fill();
+  const gold=g.createLinearGradient(0,203,0,215);
+  gold.addColorStop(0,'#f4dc7c'); gold.addColorStop(1,'#a9861f');
+  g.fillStyle=gold;
+  rr(g,68,203,38,10,4); g.fill(); rr(g,150,203,38,10,4); g.fill();
+  g.fillStyle='#e8cd6a';
+  for(let i=0;i<3;i++){
+    g.beginPath(); g.arc(75+i*12,208,3,0,7); g.fill();
+    g.beginPath(); g.arc(157+i*12,208,3,0,7); g.fill();
+  }
+
+  /* ---- arms + hands ---- */
+  const armL=g.createLinearGradient(50,0,90,0);
+  armL.addColorStop(0,'#0d1220'); armL.addColorStop(1,'#1b2338');
+  g.fillStyle=armL; rr(g,52,214,28,122,13); g.fill();
+  const armR=g.createLinearGradient(174,0,210,0);
+  armR.addColorStop(0,'#1b2338'); armR.addColorStop(1,'#0a0e18');
+  g.fillStyle=armR; rr(g,176,214,28,122,13); g.fill();
+  g.fillStyle=SKIN2;
+  g.beginPath(); g.ellipse(66,346,15,17,0,0,7); g.fill();
+  g.beginPath(); g.ellipse(190,346,15,17,0,0,7); g.fill();
+
+  /* ---- belt + buckle ---- */
+  g.fillStyle='#080a11'; g.fillRect(64,318,128,22);
+  g.fillStyle='#1d2230'; g.fillRect(64,318,128,5);
+  const buckle=g.createLinearGradient(112,0,144,0);
+  buckle.addColorStop(0,'#f6e08c'); buckle.addColorStop(0.5,'#c9a533'); buckle.addColorStop(1,'#8d7018');
+  g.fillStyle=buckle; g.fillRect(112,313,32,32);
+  g.fillStyle='#2b2412'; g.font='bold 16px Courier New, monospace'; g.textAlign='center';
+  g.fillText('C',128,337); g.textAlign='left';
+
+  /* ---- medals ---- */
+  g.fillStyle='#c9413a'; g.fillRect(148,232,11,24);
+  g.fillStyle='#4f8fd8'; g.fillRect(163,232,11,24);
+  g.fillStyle='#e0c15a'; g.fillRect(178,232,9,24);
+  g.fillStyle='rgba(255,255,255,0.35)'; g.fillRect(148,232,11,4);
+
+  /* ---- collar ---- */
+  g.fillStyle='#0d1220';
+  g.beginPath(); g.moveTo(102,198); g.lineTo(128,228); g.lineTo(154,198);
+  g.lineTo(142,188); g.lineTo(114,188); g.closePath(); g.fill();
+
+  /* ---- neck + head ---- */
+  g.fillStyle=SKIN2; g.fillRect(114,160,28,32);
+  g.fillStyle='rgba(0,0,0,0.28)'; g.fillRect(114,160,28,11);
+  const face=g.createLinearGradient(92,88,168,172);
+  face.addColorStop(0,'#dcb494'); face.addColorStop(0.5,SKIN); face.addColorStop(1,'#87624a');
+  g.fillStyle=face;
+  g.beginPath(); g.ellipse(128,126,42,50,0,0,7); g.fill();
+  g.fillStyle=SKIN2;
+  g.beginPath(); g.ellipse(86,130,10,17,0,0,7); g.fill();
+  g.beginPath(); g.ellipse(170,130,10,17,0,0,7); g.fill();
+  g.fillStyle='rgba(38,28,24,0.38)';                            // stubble
+  g.beginPath(); g.ellipse(128,158,33,20,0,0,7); g.fill();
+  g.fillStyle='rgba(90,58,44,0.28)';                            // hollow cheeks
+  g.beginPath(); g.ellipse(104,146,12,16,-0.3,0,7); g.fill();
+  g.beginPath(); g.ellipse(152,146,12,16,0.3,0,7); g.fill();
+  g.fillStyle='#241a14';                                        // heavy brows
+  g.beginPath(); g.moveTo(96,117); g.lineTo(122,108); g.lineTo(122,117); g.lineTo(96,122); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(160,117); g.lineTo(134,108); g.lineTo(134,117); g.lineTo(160,122); g.closePath(); g.fill();
+  g.fillStyle='rgba(18,12,10,0.6)';                             // sockets (the glow reads here)
+  g.beginPath(); g.ellipse(110,131,16,12,0,0,7); g.fill();
+  g.beginPath(); g.ellipse(146,131,16,12,0,0,7); g.fill();
+  g.fillStyle=SKIN2;                                            // nose
+  g.beginPath(); g.moveTo(128,122); g.lineTo(119,152); g.lineTo(139,152); g.closePath(); g.fill();
+  g.fillStyle='rgba(60,38,28,0.45)';
+  g.beginPath(); g.ellipse(128,152,11,5,0,0,7); g.fill();
+  g.fillStyle='#2a1512';                                        // unhinged grin
+  g.beginPath(); g.ellipse(128,166,23,12,0,0,7); g.fill();
+  g.fillStyle='#efe7d6';
+  g.beginPath(); g.ellipse(128,163,21,8,0,0,Math.PI); g.fill();
+  g.strokeStyle='rgba(30,20,16,.75)'; g.lineWidth=2;
+  for(let i=0;i<5;i++){ g.beginPath(); g.moveTo(109+i*9.5,157); g.lineTo(109+i*9.5,169); g.stroke(); }
+
+  /* ---- CAPTAIN'S HAT ---- */
+  g.fillStyle='rgba(10,8,6,0.45)';                              // brim shadow across the brow
+  g.beginPath(); g.ellipse(128,97,64,22,0,0,7); g.fill();
+  const brim=g.createLinearGradient(60,72,196,104);
+  brim.addColorStop(0,'#161b29'); brim.addColorStop(0.5,'#05070d'); brim.addColorStop(1,'#10141f');
+  g.fillStyle=brim;
+  g.beginPath(); g.ellipse(128,86,68,21,0,0,7); g.fill();
+  const crown=g.createLinearGradient(74,34,182,92);
+  crown.addColorStop(0,'#27324e'); crown.addColorStop(0.55,'#141a2b'); crown.addColorStop(1,'#0b0f1a');
+  g.fillStyle=crown;
+  rr(g,72,34,112,56,16); g.fill();
+  g.fillStyle='#070a12'; g.fillRect(72,74,112,15);
+  const trim=g.createLinearGradient(0,88,0,95);
+  trim.addColorStop(0,'#f6e08c'); trim.addColorStop(1,'#a9861f');
+  g.fillStyle=trim; g.fillRect(72,88,112,7);
+  const badge=g.createLinearGradient(118,48,138,80);
+  badge.addColorStop(0,'#ffe9a0'); badge.addColorStop(1,'#c39a25');
+  g.fillStyle=badge;
+  g.beginPath(); g.moveTo(128,48); g.lineTo(139,64); g.lineTo(128,80); g.lineTo(117,64); g.closePath(); g.fill();
+  g.strokeStyle='#7d6212'; g.lineWidth=2; g.stroke();
+  g.strokeStyle='#e8cb63'; g.lineWidth=3.5;                    // scrambled eggs
+  for(let i=0;i<5;i++){ g.beginPath(); g.arc(84+i*22,44,8,Math.PI,0); g.stroke(); }
+  g.strokeStyle='rgba(255,255,255,0.25)'; g.lineWidth=1.5;
+  g.beginPath(); g.moveTo(80,40); g.lineTo(176,40); g.stroke();
+
+  /* ---- cool rim light so he still reads in the dark ---- */
+  g.strokeStyle='rgba(150,190,255,0.40)'; g.lineWidth=4;
+  g.beginPath(); g.moveTo(74,204); g.quadraticCurveTo(58,282,64,340); g.stroke();
+  g.beginPath(); g.moveTo(184,204); g.quadraticCurveTo(200,282,194,340); g.stroke();
+  g.strokeStyle='rgba(170,205,255,0.35)'; g.lineWidth=3;
+  g.beginPath(); g.moveTo(84,62); g.quadraticCurveTo(92,36,128,34); g.stroke();
+
+  return c;
+}
+function makeCaptainEyes(){
+  const W=256, Hh=512, c=document.createElement('canvas'); c.width=W; c.height=Hh;
+  const g=c.getContext('2d');
+  g.clearRect(0,0,W,Hh);
+  const eye=(x,y)=>{
+    const gr=g.createRadialGradient(x,y,0,x,y,32);
+    gr.addColorStop(0,'rgba(255,255,255,1)');
+    gr.addColorStop(0.22,'rgba(170,235,255,0.95)');
+    gr.addColorStop(0.55,'rgba(70,160,255,0.35)');
+    gr.addColorStop(1,'rgba(30,90,255,0)');
+    g.fillStyle=gr; g.beginPath(); g.arc(x,y,32,0,7); g.fill();
+    g.fillStyle='#ffffff'; g.beginPath(); g.arc(x,y,7,0,7); g.fill();
+  };
+  eye(110,131); eye(146,131);
+  return c;
+}
+
+const bodyTex = new THREE.CanvasTexture(makeCaptainBody());
+bodyTex.encoding = THREE.sRGBEncoding;
+const eyeTex  = new THREE.CanvasTexture(makeCaptainEyes());
+
+const CAP_Y = 0.980;   // puts the drawn boots exactly on the floor
+const CAP_H = 2.0, CAP_W = 1.0;   // 1.82 m of figure inside a 2 m plane
+
+const captain = new THREE.Group();
+const bodyMat = new THREE.MeshBasicMaterial({map:bodyTex, transparent:false, alphaTest:0.5,
+  side:THREE.DoubleSide, color:0x9098ab, fog:true});
+const bodyMesh = new THREE.Mesh(new THREE.PlaneGeometry(CAP_W, CAP_H), bodyMat);
+bodyMesh.position.y = CAP_Y;
+bodyMesh.renderOrder = 2;
+captain.add(bodyMesh);
+
+const eyeMat = new THREE.MeshBasicMaterial({map:eyeTex, transparent:true, blending:THREE.AdditiveBlending,
+  depthWrite:false, side:THREE.DoubleSide, fog:false});
+const eyeMesh = new THREE.Mesh(new THREE.PlaneGeometry(CAP_W, CAP_H), eyeMat);
+eyeMesh.position.set(0, CAP_Y, 0.02);
+eyeMesh.renderOrder = 3;
+captain.add(eyeMesh);
+
+/* contact shadow so he is grounded instead of floating */
+const contactMat = new THREE.MeshBasicMaterial({
+  map:new THREE.CanvasTexture(makeHalo('rgba(0,0,0,0.8)','rgba(0,0,0,0.32)')),
+  color:0x000000, transparent:true, opacity:0.62, depthWrite:false,
+  side:THREE.DoubleSide, fog:true});
+const contact = new THREE.Mesh(new THREE.PlaneGeometry(1.75,1.75), contactMat);
+contact.rotation.x = -Math.PI/2;
+contact.position.y = 0.015;
+contact.renderOrder = 1;
+captain.add(contact);
+
+const capLight = new THREE.PointLight(0x5f86ff, 1.5, 7, 1.7);
+capLight.position.set(0,1.45,0);
+captain.add(capLight);
+scene.add(captain);
+
+
+/* ================================================================
+   SHIP'S LOG PICKUPS
+   ================================================================ */
+const haloTex = new THREE.CanvasTexture(makeHalo('rgba(255,240,150,1)','rgba(255,224,110,0.4)'));
+const pickups=[];
+function spawnPickups(){
+  const d = bfsDist(spawnCell.x, spawnCell.y);
+  let maxD=0; for(let i=0;i<d.length;i++) maxD=Math.max(maxD,d[i]);
+  const cands=[];
+  for(let y=1;y<ROWS-1;y++) for(let x=1;x<COLS-1;x++){
+    if(grid[y][x]!==0) continue;
+    if(x===doorCx&&y===doorCy) continue;
+    const dd=d[y*COLS+x];
+    if(dd > maxD*0.35) cands.push({x,y,dd});
+  }
+  for(let i=cands.length-1;i>0;i--){            // Fisher-Yates (a random comparator
+    const j=irnd(i+1);                          // is not a valid sort predicate)
+    const t=cands[i]; cands[i]=cands[j]; cands[j]=t;
+  }
+  const chosen=[];
+  for(const c of cands){
+    if(chosen.length>=TOTAL_LOGS) break;
+    if(chosen.every(o=>Math.abs(o.x-c.x)+Math.abs(o.y-c.y) > 6)) chosen.push(c);
+  }
+  let gi=0;
+  while(chosen.length<TOTAL_LOGS && gi<cands.length){   // fallback fill
+    const c=cands[gi++];
+    if(!chosen.includes(c)) chosen.push(c);
+  }
+  chosen.forEach((cell,i)=>{
+    const n=i+1;
+    const grp=new THREE.Group();
+    const cardMat=new THREE.MeshBasicMaterial({map:texFrom(makeLogCard(n),1,1), side:THREE.DoubleSide});
+    const card=new THREE.Mesh(new THREE.PlaneGeometry(0.62,0.93), cardMat);
+    grp.add(card);
+    const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:haloTex, color:0xffe36e,
+      transparent:true, opacity:0.5, blending:THREE.AdditiveBlending, depthWrite:false}));
+    halo.scale.set(2.4,2.4,1); grp.add(halo);
+    grp.position.set(cellX(cell.x), 1.15, cellY(cell.y));
+    scene.add(grp);
+    pickups.push({grp:grp, cell:cell, taken:false, ph:Math.random()*6.28, n:n});
+  });
+}
+
+/* ================================================================
+   ENEMY STATE
+   ================================================================ */
+const enemy = {
+  pos:new THREE.Vector3(), state:'patrol', path:[], pi:0, repath:0,
+  target:null, pathKey:'', chaseT:0, investT:0, detectT:0, awake:0,
+  sway:0, stuckT:0
+};
+function enemySpeed(){
+  const base = enemy.state==='chase' ? 4.35 + logs*0.22
+             : enemy.state==='investigate' ? 2.45 : 1.55;
+  return base;
+}
+function enterChase(){
+  if(enemy.state!=='chase'){
+    AudioSys.sting();
+    showMsg('CAPTAIN CLARK HAS YOU ON VISUAL', 2.5);
+  }
+  enemy.state='chase';
+  enemy.chaseT=5;
+  enemy.target={x:cellCX(enemyTargetX()), y:cellCY(enemyTargetZ())};
+  enemy.repath=0;
+}
+function enemyTargetX(){ return player.pos.x; }
+function enemyTargetZ(){ return player.pos.z; }
+function setState(s, cell){
+  if(enemy.state===s && !cell) return;
+  enemy.state=s;
+  if(cell) enemy.target={x:cell.x, y:cell.y};
+  enemy.repath=0;
+}
+function makeNoise(x,z,radius){
+  if(state!=='play' || enemy.state==='chase') return;
+  const d=Math.hypot(x-enemy.pos.x, z-enemy.pos.z);
+  if(d<radius){
+    setState('investigate', {x:cellCX(x), y:cellCY(z)});
+    enemy.investT=10;
+    enemy.repath=0;
+  }
+}
+
+/* ================================================================
+   PLAYER
+   ================================================================ */
+const player = {
+  pos:new THREE.Vector3(cellX(spawnCell.x), 0, cellY(spawnCell.y)),
+  yaw:0, pitch:0, stamina:100, battery:100, flash:false,
+  sprint:false, moving:false, stepDist:0, bobT:0, bobY:0,
+  stDelay:0, breathT:0, nextBeat:0
+};
+// start facing down an open corridor instead of a wall
+if(grid[spawnCell.y][spawnCell.x+1]===0) player.yaw = -Math.PI/2;
+else if(grid[spawnCell.y+1][spawnCell.x]===0) player.yaw = Math.PI;
+else if(grid[spawnCell.y][spawnCell.x-1]===0) player.yaw = Math.PI/2;
+else if(grid[spawnCell.y-1][spawnCell.x]===0) player.yaw = 0;
+/* ================================================================
+   WEB AUDIO SYNTHESIS — everything generated, no samples
+   ================================================================ */
+const AudioSys = (function(){
+  let AC=null, MASTER=null, NOISE=null, humBus=null, statGain=null, rumbleGain=null;
+  let nextBeat=0, ready=false;
+
+  function noiseBuffer(sec){
+    const len=Math.floor(AC.sampleRate*(sec||2));
+    const b=AC.createBuffer(1,len,AC.sampleRate);
+    const d=b.getChannelData(0);
+    for(let i=0;i<len;i++) d[i]=Math.random()*2-1;
+    return b;
+  }
+  function env(g,t,a,peak,d,sus){
+    g.gain.cancelScheduledValues(t);
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002,peak), t+a);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0001,sus!==undefined?sus:0.0001), t+a+d);
+  }
+
+  function init(){
+    if(AC) return;
+    const Ctx = window.AudioContext||window.webkitAudioContext;
+    if(!Ctx) return;
+    AC = new Ctx();
+    MASTER = AC.createGain(); MASTER.gain.value=0.85; MASTER.connect(AC.destination);
+    NOISE = noiseBuffer(2.5);
+
+    /* --- fluorescent hum bus --- */
+    humBus = AC.createGain(); humBus.gain.value=0.0001; humBus.connect(MASTER);
+    const lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=760; lp.Q.value=0.6;
+    lp.connect(humBus);
+    const mk=(type,freq,gain)=>{
+      const o=AC.createOscillator(); o.type=type; o.frequency.value=freq;
+      const g=AC.createGain(); g.gain.value=gain;
+      o.connect(g); g.connect(lp); o.start(); return o;
+    };
+    mk('sawtooth',60,0.030);
+    mk('square',120.6,0.014);
+    mk('sine',181.3,0.010);
+    const hs=AC.createBufferSource(); hs.buffer=NOISE; hs.loop=true;
+    const hbp=AC.createBiquadFilter(); hbp.type='bandpass'; hbp.frequency.value=4400; hbp.Q.value=0.8;
+    const hg=AC.createGain(); hg.gain.value=0.014;
+    hs.connect(hbp); hbp.connect(hg); hg.connect(humBus); hs.start();
+
+    /* --- proximity radio static --- */
+    const ss=AC.createBufferSource(); ss.buffer=NOISE; ss.loop=true; ss.playbackRate.value=0.75;
+    const shp=AC.createBiquadFilter(); shp.type='highpass'; shp.frequency.value=1500;
+    statGain=AC.createGain(); statGain.gain.value=0;
+    ss.connect(shp); shp.connect(statGain); statGain.connect(MASTER); ss.start();
+
+    /* --- sub rumble (dread) --- */
+    const rs=AC.createBufferSource(); rs.buffer=NOISE; rs.loop=true; rs.playbackRate.value=0.3;
+    const rlp=AC.createBiquadFilter(); rlp.type='lowpass'; rlp.frequency.value=110;
+    rumbleGain=AC.createGain(); rumbleGain.gain.value=0;
+    rs.connect(rlp); rlp.connect(rumbleGain); rumbleGain.connect(MASTER); rs.start();
+
+    ready=true;
+  }
+
+  function resume(){ if(AC && AC.state==='suspended') AC.resume(); }
+
+  /* ---------- one-shots ---------- */
+  function burst(opts){
+    if(!ready) return;
+    const t=AC.currentTime+(opts.at||0);
+    const src=AC.createBufferSource(); src.buffer=NOISE;
+    src.playbackRate.value=opts.rate||1;
+    const f=AC.createBiquadFilter(); f.type=opts.type||'bandpass';
+    f.frequency.value=opts.freq||800; f.Q.value=opts.q||1;
+    const g=AC.createGain();
+    const a=opts.a||0.008, d=opts.d||0.16, peak=opts.peak||0.2;
+    env(g,t,a,peak,d);
+    src.connect(f); f.connect(g); g.connect(MASTER);
+    src.start(t, Math.random()*1.6); src.stop(t+a+d+0.1);
+    return {filter:f, gain:g, src:src};
+  }
+  function tone(freq, dur, type, peak, at, slideTo){
+    if(!ready) return;
+    const t=AC.currentTime+(at||0);
+    const o=AC.createOscillator(); o.type=type||'sine'; o.frequency.setValueAtTime(freq,t);
+    if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t+dur);
+    const g=AC.createGain(); env(g,t,0.012,peak||0.15,dur);
+    o.connect(g); g.connect(MASTER); o.start(t); o.stop(t+dur+0.1);
+    return o;
+  }
+
+  /* ---------- continuous setters ---------- */
+  function setHum(v){ if(ready) humBus.gain.setTargetAtTime(Math.max(0.0001,v), AC.currentTime, 0.08); }
+  function setStatic(v){ if(ready) statGain.gain.setTargetAtTime(v, AC.currentTime, 0.18); }
+  function setRumble(v){ if(ready) rumbleGain.gain.setTargetAtTime(v, AC.currentTime, 0.35); }
+
+  /* ---------- gameplay sounds ---------- */
+  function step(sprint){
+    if(!ready) return;
+    // squishy carpet footstep: low-passed noise burst + soft thump
+    const b=burst({freq:sprint?620:520, q:0.9, peak:sprint?0.17:0.11, d:0.13, rate:rnd(0.85,1.2)});
+    if(b){
+      b.filter.type='lowpass';
+      b.filter.frequency.setValueAtTime(sprint?2400:1900, AC.currentTime);
+      b.filter.frequency.exponentialRampToValueAtTime(320, AC.currentTime+0.13);
+    }
+    tone(sprint?78:64, 0.09, 'sine', sprint?0.10:0.07);
+  }
+  function breath(hard){
+    if(!ready) return;
+    const t=AC.currentTime;
+    const b=burst({type:'bandpass', freq:hard?520:640, q:1.1, peak:hard?0.16:0.10, d:hard?0.5:0.38, a:0.10});
+    if(b){ b.gain.gain.cancelScheduledValues(t);
+      b.gain.gain.setTargetAtTime(0.0001, t+(hard?0.42:0.32), 0.12); }
+  }
+  function heartbeat(prox){
+    if(!ready) return;
+    const t=AC.currentTime, vol=0.14+prox*0.4;
+    const thump=(at,f)=>{
+      const o=AC.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(f,t+at);
+      const g=AC.createGain();
+      g.gain.setValueAtTime(0.0001,t+at);
+      g.gain.exponentialRampToValueAtTime(vol,t+at+0.014);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+at+0.19);
+      o.connect(g); g.connect(MASTER); o.start(t+at); o.stop(t+at+0.25);
+    };
+    thump(0,56); thump(0.17,46);
+    nextBeat = 1.15 - prox*0.72;
+  }
+  function click(){
+    burst({type:'highpass', freq:2200, peak:0.14, d:0.05, rate:1.4});
+    tone(1400, 0.03, 'square', 0.05);
+  }
+  function pickup(n){
+    tone(760,0.12,'triangle',0.16);
+    tone(1140,0.16,'triangle',0.14,0.09);
+    tone(1520,0.22,'sine',0.10,0.18);
+  }
+  function sting(){
+    if(!ready) return;
+    const t=AC.currentTime;
+    // dissonant descending cluster
+    [233,247,311,466,622].forEach((f,i)=>{
+      const o=AC.createOscillator(); o.type='sawtooth';
+      o.frequency.setValueAtTime(f, t);
+      o.frequency.exponentialRampToValueAtTime(f*0.45, t+1.3);
+      const g=AC.createGain();
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.10, t+0.02+i*0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t+1.5);
+      const lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=2600;
+      o.connect(g); g.connect(lp); lp.connect(MASTER);
+      o.start(t); o.stop(t+1.6);
+    });
+    // distorted roar
+    const o=AC.createOscillator(); o.type='sawtooth';
+    o.frequency.setValueAtTime(96,t); o.frequency.exponentialRampToValueAtTime(52,t+1.1);
+    const sh=AC.createWaveShaper();
+    const curve=new Float32Array(1024);
+    for(let i=0;i<1024;i++){ const x=i/512-1; curve[i]=Math.tanh(x*6); }
+    sh.curve=curve;
+    const g=AC.createGain(); env(g,t,0.05,0.34,1.2);
+    o.connect(sh); sh.connect(g); g.connect(MASTER); o.start(t); o.stop(t+1.4);
+    burst({type:'lowpass', freq:900, peak:0.3, d:0.7, a:0.01});
+  }
+  function scream(){
+    if(!ready) return;
+    const t=AC.currentTime;
+    // garbled "court-martial" shout
+    const o=AC.createOscillator(); o.type='sawtooth';
+    o.frequency.setValueAtTime(320,t);
+    o.frequency.linearRampToValueAtTime(140,t+0.9);
+    const fm=AC.createOscillator(); fm.type='square'; fm.frequency.value=37;
+    const fmg=AC.createGain(); fmg.gain.value=180; fm.connect(fmg); fmg.connect(o.frequency);
+    const sh=AC.createWaveShaper();
+    const curve=new Float32Array(1024);
+    for(let i=0;i<1024;i++){ const x=i/512-1; curve[i]=Math.tanh(x*9); }
+    sh.curve=curve;
+    const g=AC.createGain(); env(g,t,0.03,0.5,1.1);
+    const bp=AC.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=1100; bp.Q.value=1.4;
+    o.connect(sh); sh.connect(bp); bp.connect(g); g.connect(MASTER);
+    o.start(t); o.stop(t+1.3); fm.start(t); fm.stop(t+1.3);
+    burst({type:'highpass', freq:900, peak:0.4, d:1.2, a:0.01});
+    tone(70,1.6,'sine',0.5,0,38);
+  }
+  function unlock(){
+    tone(440,0.1,'square',0.16);
+    tone(587,0.12,'square',0.16,0.1);
+    tone(880,0.4,'triangle',0.2,0.22);
+    burst({type:'bandpass', freq:1800, peak:0.2, d:0.5});
+  }
+  function winJingle(){
+    [523,659,784,1047].forEach((f,i)=>tone(f,0.5,'triangle',0.18,i*0.14));
+  }
+  function drip(){
+    tone(rnd(900,1400),0.25,'sine',0.06,0,rnd(300,500));
+  }
+
+  /* per-frame proximity mix */
+  function tick(dt, prox){
+    if(!ready) return;
+    if(prox>0.05){
+      nextBeat-=dt;
+      if(nextBeat<=0) heartbeat(prox);
+    } else nextBeat=0.2;
+  }
+
+  return {init, resume, step, breath, click, pickup, sting, scream, unlock,
+    winJingle, drip, setHum, setStatic, setRumble, tick,
+    get ctx(){return AC;}, get ready(){return ready;}};
+})();
+/* ================================================================
+   INPUT
+   ================================================================ */
+document.addEventListener('keydown', e=>{
+  keys[e.code]=true;
+  if(e.code==='KeyF' && state==='play'){
+    if(player.battery>0){
+      player.flash=!player.flash;
+      AudioSys.click();
+      makeNoise(player.pos.x, player.pos.z, 26);   // he hears the switch
+      showMsg(player.flash?'FLASHLIGHT ON':'FLASHLIGHT OFF', 1.2);
+    } else showMsg('BATTERY DEPLETED', 1.5);
+  }
+  if(['KeyW','KeyA','KeyS','KeyD','Space'].indexOf(e.code)>=0) e.preventDefault();
+});
+document.addEventListener('keyup', e=>{ keys[e.code]=false; });
+
+document.addEventListener('mousemove', e=>{
+  if(document.pointerLockElement!==renderer.domElement) return;
+  player.yaw   -= e.movementX*0.0022;
+  player.pitch -= e.movementY*0.0022;
+  player.pitch = clamp(player.pitch, -1.45, 1.45);
+});
+
+document.addEventListener('pointerlockchange', ()=>{
+  const locked = document.pointerLockElement===renderer.domElement;
+  if(!locked && state==='play'){
+    state='pause';
+    pauseScreen.classList.remove('hidden');
+  } else if(locked && state==='pause'){
+    state='play';
+    pauseScreen.classList.add('hidden');
+  }
+});
+
+function requestLock(){
+  const el=renderer.domElement;
+  if(document.pointerLockElement===el) return;
+  if(el.requestPointerLock) el.requestPointerLock();
+}
+
+/* ================================================================
+   PLAYER UPDATE
+   ================================================================ */
+function updatePlayer(dt){
+  const fwd = (keys['KeyW']?1:0) - (keys['KeyS']?1:0);
+  const str = (keys['KeyD']?1:0) - (keys['KeyA']?1:0);
+  const mag = Math.hypot(fwd,str);
+  player.moving = mag>0.01;
+  const f = mag>0 ? fwd/mag : 0, s = mag>0 ? str/mag : 0;
+
+  const wantSprint = (keys['ShiftLeft']||keys['ShiftRight']) && player.moving;
+  player.sprint = wantSprint && player.stamina>0.5;
+  const speed = player.sprint ? 5.3 : 3.0;
+
+  if(player.sprint){
+    player.stamina = Math.max(0, player.stamina - 18*dt);
+    player.stDelay = 0.85;
+  } else {
+    player.stDelay -= dt;
+    if(player.stDelay<=0) player.stamina = Math.min(100, player.stamina + 13*dt);
+  }
+
+  if(player.moving){
+    const sy=Math.sin(player.yaw), cy=Math.cos(player.yaw);
+    let dx = (-sy)*f + cy*s;
+    let dz = (-cy)*f - sy*s;
+    const nx = player.pos.x + dx*speed*dt;
+    const nz = player.pos.z + dz*speed*dt;
+    if(!isBlocked(nx, player.pos.z, PR)) player.pos.x = nx;
+    if(!isBlocked(player.pos.x, nz, PR)) player.pos.z = nz;
+
+    // head bob + footsteps
+    player.bobT += dt*(player.sprint?13.5:9.2);
+    player.stepDist += speed*dt;
+    const stride = player.sprint ? 2.15 : 1.85;
+    if(player.stepDist>=stride){
+      player.stepDist=0;
+      AudioSys.step(player.sprint);
+      makeNoise(player.pos.x, player.pos.z, player.sprint?17:9);
+    }
+    player.bobY = Math.sin(player.bobT)*0.048;
+  } else {
+    player.bobT += dt*2;
+    player.bobY *= Math.max(0, 1-dt*6);
+  }
+
+  // heavy breathing when exhausted
+  if(player.stamina<42 || (player.sprint && player.stamina<70)){
+    player.breathT -= dt;
+    if(player.breathT<=0){
+      player.breathT = 0.85 + (1-player.stamina/100)*0.75;
+      AudioSys.breath(player.stamina<22);
+    }
+  }
+
+  // camera
+  camera.position.set(player.pos.x, EYE + player.bobY, player.pos.z);
+  camera.rotation.set(player.pitch, player.yaw, Math.sin(player.bobT*0.5)*0.006);
+
+  // flashlight battery
+  if(player.flash){
+    player.battery = Math.max(0, player.battery - 0.72*dt);
+    if(player.battery<=0){ player.flash=false; AudioSys.click(); showMsg('BATTERY DEPLETED', 2); }
+  }
+  let fi = 0;
+  if(player.flash){
+    fi = 3.4;
+    if(player.battery<25 && Math.random()<dt*7) fi = rnd(0.2,3.4);  // dying bulb
+    if(Math.random()<dt*3.5) fi *= rnd(0.75,1.1);
+  }
+  flash.intensity = fi;
+
+  // escape!
+  if(doorOpen && player.pos.x > HALF_X - 0.6) winGame();
+}
+
+/* ================================================================
+   ENEMY UPDATE
+   ================================================================ */
+function decideState(dt, dist){
+  const ep=enemy.pos, pp=player.pos;
+  const los = hasLOS(ep.x, ep.z, pp.x, pp.z);
+  const awake = enemy.awake > 9 || logs>0;
+
+  if(awake && los && dist<30){ enterChase(); return; }
+  if(player.sprint && los && dist<20){ enterChase(); return; }
+  if(dist<4.5 && los){ enterChase(); return; }
+
+  if(enemy.state==='chase' && los && dist<30){
+    enemy.chaseT = 5;
+    enemy.target = {x:cellCX(pp.x), y:cellCY(pp.z)};
+  }
+}
+
+function updateEnemy(dt){
+  const ep=enemy.pos, pp=player.pos;
+  const dist=Math.hypot(pp.x-ep.x, pp.z-ep.z);
+  enemy.awake+=dt;
+  enemy.sway+=dt;
+
+  enemy.detectT-=dt;
+  if(enemy.detectT<=0){ enemy.detectT=0.12; decideState(dt, dist); }
+
+  if(enemy.state==='chase'){
+    enemy.chaseT-=dt;
+    if(enemy.chaseT<=0){ setState('investigate',{x:cellCX(pp.x),y:cellCY(pp.z)}); enemy.investT=9; }
+  } else if(enemy.state==='investigate'){
+    enemy.investT-=dt;
+    if(enemy.investT<=0) setState('patrol');
+  }
+
+  // choose path target
+  let tx, ty;
+  if(enemy.state==='chase'){ tx=cellCX(pp.x); ty=cellCY(pp.z); }
+  else if(enemy.state==='investigate' && enemy.target){ tx=enemy.target.x; ty=enemy.target.y; }
+  else {
+    // patrol: wander to a new floor cell when current path is done
+    if(!enemy.path.length || enemy.pi>=enemy.path.length){
+      if(!enemy.target || enemy.pi>=enemy.path.length){
+        let tries=0, c=null;
+        do{ c={x:1+irnd(COLS-2), y:1+irnd(ROWS-2)}; tries++; }
+        while(isWall(c.x,c.y) && tries<60);
+        if(c && !isWall(c.x,c.y)) enemy.target=c;
+      }
+    }
+    if(enemy.target){ tx=enemy.target.x; ty=enemy.target.y; }
+  }
+
+  const key = tx+','+ty;
+  enemy.repath-=dt;
+  if(key!==enemy.pathKey || enemy.repath<=0 || !enemy.path.length || enemy.pi>=enemy.path.length){
+    const sx=cellCX(ep.x), sy=cellCY(ep.z);
+    const p=bfsPath(sx,sy,tx,ty);
+    enemy.path = p.length?p:[{x:tx,y:ty}];
+    enemy.pi = 0;
+    enemy.pathKey = key;
+    enemy.repath = enemy.state==='chase' ? 0.4 : 1.1;
+  }
+
+  // follow path
+  if(enemy.path.length && enemy.pi<enemy.path.length){
+    const wp=enemy.path[enemy.pi];
+    const wx=cellX(wp.x), wz=cellY(wp.y);
+    let dx=wx-ep.x, dz=wz-ep.z;
+    const dd=Math.hypot(dx,dz);
+    if(dd<0.42){
+      enemy.pi++;
+      if(enemy.pi>=enemy.path.length && enemy.state!=='chase'){
+        if(enemy.state==='investigate'){ enemy.investT=Math.min(enemy.investT,2.5); }
+        else enemy.target=null;
+      }
+    } else {
+      const sp=enemySpeed()*dt;
+      const step=Math.min(sp, dd);
+      ep.x += dx/dd*step; ep.z += dz/dd*step;
+    }
+  }
+
+  // catch
+  if(dist<1.25) dieGame();
+
+  // when close and visible, break off the path and come straight at him
+  // (otherwise he stops on the cell centre and can be camped against a wall)
+  if(enemy.state==='chase' && dist<4.5 && hasLOS(ep.x, ep.z, pp.x, pp.z)){
+    let dx=pp.x-ep.x, dz=pp.z-ep.z;
+    const dd=Math.hypot(dx,dz);
+    if(dd>0.001){
+      const step=Math.min(enemySpeed()*dt, dd);
+      ep.x += dx/dd*step; ep.z += dz/dd*step;
+    }
+    if(dist<1.25) dieGame();
+  }
+
+  // place + billboard (yaw only — copying the camera's full quaternion would
+  // tilt the contact shadow on the floor whenever you look up or down)
+  captain.position.set(ep.x, Math.abs(Math.sin(enemy.sway*7))*0.045, ep.z);
+  captain.rotation.set(0, Math.atan2(camera.position.x-ep.x, camera.position.z-ep.z), 0);
+  capLight.intensity = 1.0 + (enemy.state==='chase'?0.9:0) + Math.sin(enemy.sway*9)*0.15;
+  if(enemy.state==='chase'){ bodyMat.color.setHex(0xc9d1e2).convertSRGBToLinear(); }
+  else { bodyMat.color.setHex(0x9aa1b3).convertSRGBToLinear(); }
+}
+
+function placeEnemy(){
+  const d=bfsDist(spawnCell.x, spawnCell.y);
+  let best=-1, cell={x:1,y:1};
+  for(let y=1;y<ROWS-1;y++) for(let x=1;x<COLS-1;x++){
+    if(grid[y][x]!==0) continue;
+    const v=d[y*COLS+x];
+    if(v>best){ best=v; cell={x,y}; }
+  }
+  enemy.pos.set(cellX(cell.x), 0, cellY(cell.y));
+  enemy.state='patrol'; enemy.path=[]; enemy.target=null; enemy.awake=0;
+  captain.position.copy(enemy.pos);
+}
+
+/* ================================================================
+   WORLD / PICKUPS / DOOR
+   ================================================================ */
+function updateWorld(dt, t){
+  // pickups
+  for(const p of pickups){
+    if(p.taken) continue;
+    p.grp.rotation.y += dt*1.4;
+    p.grp.position.y = 1.15 + Math.sin(t*2 + p.ph)*0.12;
+    const d=Math.hypot(p.grp.position.x-player.pos.x, p.grp.position.z-player.pos.z);
+    if(d<1.5){
+      p.taken=true;
+      scene.remove(p.grp);
+      logs++;
+      player.battery=Math.min(100, player.battery+18);
+      AudioSys.pickup(logs);
+      logCount.textContent = logs+'/'+TOTAL_LOGS;
+      if(logs>=TOTAL_LOGS){
+        doorOpen=true;
+        doorLight.color.setHex(0x35ff7a);
+        signMesh.material=signOpen;
+        AudioSys.unlock();
+        showMsg('ALL LOGS RECOVERED — FIRE DOOR UNLOCKED — FIND THE EXIT', 5);
+      } else {
+        showMsg("SHIP'S LOG RECOVERED  ("+logs+'/'+TOTAL_LOGS+")   +18% BATTERY", 3);
+      }
+    }
+  }
+  // door slide — rises into the ceiling of the recess (nothing shares its x)
+  const targetY = doorOpen ? 4.15 : 1.1;
+  doorMesh.position.y += (targetY-doorMesh.position.y)*Math.min(1, dt*2.4);
+  // door light pulse
+  doorLight.intensity = (doorOpen?3.2:2.4) + Math.sin(t*4)*0.5;
+}
+
+/* ---- ceiling light flicker + dynamic light pool ---- */
+let poolT=0, sortedFix=[];
+function updateLights(dt, t){
+  let flickAvg=0;
+  for(const f of fixtures){
+    f.drop-=dt;
+    if(f.drop<=0 && Math.random()<dt*f.chg) f.drop=rnd(0.05,0.3);
+    let v = 0.86 + 0.14*Math.sin(t*f.speed + f.phase);
+    if(f.drop>0) v *= 0.12;
+    if(Math.random()<dt*1.2) v *= rnd(0.3,1);
+    f.f=v;
+    flickAvg+=v;
+    // the tube's colour is a *display* value — convert it so a dropout
+    // actually reads as dark instead of staying ~46% grey through the sRGB curve
+    f.mat.color.setRGB(1.0*v+0.02, 0.97*v+0.02, 0.84*v+0.02).convertSRGBToLinear();
+  }
+  flickAvg/=Math.max(1,fixtures.length);
+
+  poolT-=dt;
+  if(poolT<=0){
+    poolT=0.3;
+    sortedFix = fixtures.slice().sort((a,b)=>{
+      const da=(a.pos.x-player.pos.x)**2+(a.pos.z-player.pos.z)**2;
+      const db=(b.pos.x-player.pos.x)**2+(b.pos.z-player.pos.z)**2;
+      return da-db;
+    });
+    for(let i=0;i<pool.length;i++){
+      const f=sortedFix[i];
+      if(f){ pool[i].position.copy(f.pos); pool[i].userData.fix=f; }
+      else pool[i].userData.fix=null;
+    }
+  }
+  for(const p of pool){
+    const f=p.userData.fix;
+    p.intensity = f ? 2.5*f.f : 0;
+  }
+  AudioSys.setHum(0.55 + flickAvg*0.75);
+  hemi.intensity = 0.34 + flickAvg*0.14;
+}
+
+/* ================================================================
+   HUD
+   ================================================================ */
+function updateHUD(){
+  stBar.style.width = player.stamina.toFixed(1)+'%';
+  stBar.classList.toggle('low', player.stamina<30);
+  battBar.style.width = player.battery.toFixed(1)+'%';
+  battBar.classList.toggle('low', player.battery<25);
+  flashState.textContent = 'LIGHT: '+(player.flash?'ON':'OFF');
+  logCount.textContent = logs+'/'+TOTAL_LOGS;
+}
+
+/* ================================================================
+   GAME FLOW
+   ================================================================ */
+function startGame(){
+  AudioSys.init(); AudioSys.resume();
+  startScreen.classList.add('hidden');
+  hud.classList.remove('hidden');
+  state='play';
+  startTime=performance.now();
+  requestLock();
+  // fallback: if the browser refuses pointer lock, drop into the pause card
+  setTimeout(()=>{
+    if(state==='play' && document.pointerLockElement!==renderer.domElement){
+      state='pause'; pauseScreen.classList.remove('hidden');
+    }
+  }, 700);
+  showMsg("OBJECTIVE: RECOVER 5 SHIP'S LOGS // REACH THE FIRE DOOR", 5.5);
+}
+
+function dieGame(){
+  if(state!=='play') return;
+  state='dying'; dyingT=0;
+  AudioSys.scream();
+  document.exitPointerLock && document.exitPointerLock();
+  keys['KeyW']=keys['KeyA']=keys['KeyS']=keys['KeyD']=keys['ShiftLeft']=keys['ShiftRight']=false;
+}
+
+function angLerp(a,b,t){
+  let d=(b-a)%(Math.PI*2);
+  if(d>Math.PI) d-=Math.PI*2;
+  if(d<-Math.PI) d+=Math.PI*2;
+  return a+d*t;
+}
+
+function showLose(){
+  faceEl.style.backgroundImage='url('+captainBodyURL+')';
+  $('loseStat').innerHTML='LOGS RECOVERED: <b>'+logs+'/'+TOTAL_LOGS+'</b> — TAPE ENDS';
+  loseScreen.classList.remove('hidden');
+  flashEl.style.transition='none';
+  flashEl.style.opacity='1';
+  setTimeout(()=>{ flashEl.style.transition='opacity .55s'; flashEl.style.opacity='0'; }, 60);
+}
+
+function winGame(){
+  if(state!=='play') return;
+  state='win';
+  AudioSys.winJingle();
+  document.exitPointerLock && document.exitPointerLock();
+  $('winTime').textContent=fmtTime(elapsed);
+  $('winLogs').textContent=logs+'/'+TOTAL_LOGS;
+  winScreen.classList.remove('hidden');
+}
+
+/* ================================================================
+   CLOCK / STATIC FX
+   ================================================================ */
+noiseEl.style.backgroundImage='url('+makeStatic()+')';
+setInterval(()=>{
+  clockEl.textContent=fmtClock(new Date());
+},1000);
+clockEl.textContent=fmtClock(new Date());
+
+let dripT=rnd(6,14);
+
+/* ================================================================
+   MAIN LOOP
+   ================================================================ */
+let last=performance.now()/1000;
+function loop(){
+  requestAnimationFrame(loop);
+  const now=performance.now()/1000;
+  let dt=Math.min(0.05, now-last); last=now;
+  const t=now;
+
+  if(state==='play'){
+    elapsed=(performance.now()-startTime)/1000;
+    tapeEl.textContent='SP '+fmtTime(elapsed);
+    updatePlayer(dt);
+    updateEnemy(dt);
+    updateWorld(dt, t);
+    updateDust(dt);
+
+    // proximity mix
+    const dist=Math.hypot(player.pos.x-enemy.pos.x, player.pos.z-enemy.pos.z);
+    const prox=clamp(1-dist/24, 0, 1);
+    AudioSys.setStatic(prox*prox*0.06);
+    AudioSys.setRumble(prox*0.14);
+    AudioSys.tick(dt, prox);
+
+    // ambient drips
+    dripT-=dt;
+    if(dripT<=0){ dripT=rnd(7,18); AudioSys.drip(); }
+
+    updateHUD();
+  } else if(state==='dying'){
+    /* ---- in-world jumpscare: whip the camera onto his face ---- */
+    dyingT += dt;
+    updateEnemy(dt);
+    const dx=enemy.pos.x-camera.position.x, dz=enemy.pos.z-camera.position.z;
+    const dist=Math.hypot(dx,dz)||0.001;
+    const ty=Math.atan2(-dx,-dz);
+    const tp=Math.atan2(1.72-EYE, Math.max(0.35,dist));
+    const k=Math.min(1, dt*9);
+    camera.rotation.y=angLerp(camera.rotation.y, ty, k);
+    camera.rotation.x+=(tp-camera.rotation.x)*k;
+    camera.rotation.z=(Math.random()-0.5)*0.045;
+    flash.intensity = 3.4*(0.55+Math.random()*0.45);
+    if(dyingT>0.85){ state='dead'; showLose(); }
+  }
+
+  if(state!=='menu') updateLights(dt, t);
+  renderer.render(scene, camera);
+}
+
+/* ================================================================
+   BOOT
+   ================================================================ */
+spawnPickups();
+placeEnemy();
+updateHUD();
+updateLights(0.016, 0);
+
+/* tight crop of the head + glowing eyes for the lose-screen jumpscare */
+const captainBodyURL = (function(){
+  const sx=44, sy=18, sw=170, sh=180, S=340;
+  const c=document.createElement('canvas'); c.width=c.height=S;
+  const g=c.getContext('2d');
+  g.drawImage(bodyTex.image, sx,sy,sw,sh, 0,0,S,S);
+  g.drawImage(eyeTex.image,  sx,sy,sw,sh, 0,0,S,S);
+  return c.toDataURL();
+})();
+
+window.addEventListener('resize', ()=>{
+  camera.aspect=window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+$('startBtn').addEventListener('click', startGame);
+$('resumeBtn').addEventListener('click', ()=>{ AudioSys.resume(); requestLock(); });
+$('retryBtn').addEventListener('click', ()=>location.reload());
+$('againBtn').addEventListener('click', ()=>location.reload());
+pauseScreen.addEventListener('click', ()=>{ AudioSys.resume(); requestLock(); });
+
+loop();
+
+/* debug/testing hook (harmless in production) */
+window.CLARK_DEBUG = {
+  get state(){return state;}, set state(v){state=v;},
+  player:player, enemy:enemy, pickups:pickups, keys:keys,
+  get logs(){return logs;}, get doorOpen(){return doorOpen;},
+  die:dieGame, win:winGame, showMsg:showMsg, start:startGame,
+  isWall:isWall, isBlocked:isBlocked, hasLOS:hasLOS, camera:camera, scene:scene, renderer:renderer,
+  fixtures:fixtures, enemySpeed:enemySpeed, setDoorOpen:function(v){doorOpen=v;},
+  updatePlayer:updatePlayer, updateEnemy:updateEnemy, updateWorld:updateWorld,
+  HALF_X:HALF_X, cellX:cellX, cellY:cellY, cellCX:cellCX, cellCY:cellCY,
+  grid:grid, get doorCy(){return doorCy;}, get doorCx(){return doorCx;},
+  spawn:{x:spawnCell.x, y:spawnCell.y}
+};
+
+})();
+</script>
+</body>
+</html>
